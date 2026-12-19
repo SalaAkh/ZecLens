@@ -134,3 +134,93 @@ textarea{font-size:16px}
 .scenarios button{font-size:13px;min-height:44px}
 .totals{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Checkout trace */
+.traceBar,.modes,.batchHead,.pathRow,.traceTicket,.traceFoot,.step{display:flex;align-items:center}
+.traceBar,.batchHead,.traceFoot{justify-content:space-between;gap:14px;flex-wrap:wrap}
+.traceBar{margin-bottom:18px}
+.modes{background:#e0ebe7;gap:2px;padding:4px;border-radius:14px}
+.modes button{min-height:36px;border:0;background:none;color:#466661}
+.modes button[aria-pressed=true]{background:#fff;box-shadow:0 2px 5px #132d2a15;color:#004d40}
+.modes button:hover{color:#003d35}
+.sourceTag,#release{font-size:12px;font-weight:bold;letter-spacing:1px;text-transform:uppercase}
+.sourceTag{color:#48736c;display:flex;align-items:center;gap:8px}
+.sourceTag:not(:empty):before{content:'';width:8px;height:8px;border-radius:50%;background:#228977}
+.traceGrid{display:grid;grid-template-columns:minmax(0,1.74fr) minmax(0,1fr);gap:18px;align-items:start}
+.pathCard,#traceDetail{border:1px solid var(--line);background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 4px 16px #193a3406}
+.batchHead{background:radial-gradient(ellipse at 82% 140%,#166e5e,transparent 68%),#073c37;color:#fff;padding:23px 25px 24px;isolation:isolate;position:relative}
+.batchHead:after{content:'';position:absolute;z-index:-1;inset:0 0 0 30%;background:repeating-radial-gradient(ellipse at 90% 180%,transparent 0 9px,#9ef7d92b 10px,transparent 12px 17px);mask-image:linear-gradient(90deg,transparent,#000)}
+.batchHead h2{font-size:clamp(21px,2vw,27px);margin-top:10px}
+#release{display:inline-flex;align-items:center;gap:6px;border-radius:6px;padding:5px 9px;color:#56230d;background:#ffcd9e;font-size:11px}
+#release:before{content:'';background:currentColor;width:6px;height:6px;border-radius:50%}
+#release.go{background:#acf4d3;color:#094634}
+#shareTrace{border:1px solid #ffffff69;background:#ffffff0d;color:white}
+#shareTrace:hover{background:#ffffff24}
+.pathLabels,.pathRow{display:grid;grid-template-columns:1.08fr repeat(3,minmax(0,1fr));gap:8px}
+.pathLabels{margin:22px 28px 10px;font-size:12px;color:var(--muted);font-weight:600}
+.pathLabels span:not(:first-child){text-align:center}
+.pathLabels span{min-width:0;overflow-wrap:anywhere}
+#batchList{padding:0 12px;max-height:410px;overflow-y:auto;scrollbar-width:thin}
+.pathRow{width:100%;min-height:75px;padding:12px 15px;border:1px solid transparent;background:white;border-radius:12px;font-weight:normal;text-align:left}
+.pathRow:hover{background:#f3f8f6}
+.pathRow:focus-visible{outline-offset:-3px}
+.pathRow[aria-pressed=true]{border-color:#8bc7b6;background:#eff9f4}
+.pathRow.changed[aria-pressed=true],.pathRow.review[aria-pressed=true]{background:#fff7f0;border-color:#f0b393}
+.orderName{overflow-wrap:anywhere;min-width:0}
+.orderName b{font-size:16px}
+.orderName small{display:block;font-size:12px;margin-top:4px;font-family:inherit}
+.step{position:relative;flex-direction:column;min-width:0;gap:6px}
+.step span{max-width:100%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;font-family:monospace;font-size:13px;font-weight:bold}
+.step i{display:grid;place-items:center;background:#d9f4e9;color:#00694f;border-radius:50%;width:27px;height:27px;font:700 16px Arial}
+.step+.step:before{content:'';height:1px;background:#b9d4cb;position:absolute;top:13px;width:calc(100% - 36px);right:calc(50% + 22px)}
+.step.changed{color:#af3725}
+.step.changed i{background:#bd452b;color:white;font-size:21px}
+.review .step i{background:#fff0bf;color:#73491c}
+#batchNote{border-top:1px solid var(--line);padding:16px 24px;margin-top:12px}
+#traceDetail{padding:23px;overflow-wrap:anywhere}
+#traceDetail small{font-family:inherit}
+#traceDetail>.row small{background:#e5f5ef;color:#006d5a;border-radius:7px;padding:4px 9px;font-weight:600;font-size:13px}
+.traceTicket{gap:18px;margin:16px 0}
+.traceTicket img{width:37%;aspect-ratio:1;object-fit:contain;image-rendering:pixelated;border:1px solid var(--line);border-radius:12px}
+.traceTicket strong{display:block;font-size:clamp(21px,2vw,26px);letter-spacing:-.6px;margin:4px 0;line-height:1.1}
+.traceTicket p,.samePay{font-size:14px;color:var(--muted)}
+.samePay{color:var(--green);margin:12px 0;font-weight:600}
+.diagnosis{padding:16px;border-radius:12px;font-size:15px;color:#86321d;background:#fff1e9;line-height:1.4}
+.diagnosis.pass{background:#e4f8ed;color:#005843}
+.diagnosis.review{background:#fff6df;color:#704206}
+.diagnosis p{margin-top:6px;font-size:14px}
+.traceFields{margin-top:14px}
+.traceFields summary{color:var(--green);font-weight:600}
+.traceFields .mono{font-size:12px}
+.traceFoot{padding:20px 23px;background:#e6efeb;border-radius:16px;margin-top:16px}
+.traceFoot>div{flex:1;min-width:min(100%,300px)}
+.traceFoot .hint{margin-top:4px}
+#reprint{background:#006d5a;color:white}
+#reprint:hover{background:#025647}
+#pickBatch{margin-top:18px;width:100%}
+@media(max-width:880px){
+.traceGrid{grid-template-columns:1fr}
+.traceTicket img{max-width:130px}
+.traceBar{gap:10px}
+#reprint{width:100%}
+}
+@media(max-width:560px){
+nav button{padding:0 4px;font-size:13px;gap:4px}
+nav svg{display:none}
+.modes{width:100%}
+.modes button{padding:6px;font-size:13px;flex:1}
+.sourceTag{font-size:10px}
+.batchHead{padding:17px;gap:12px}
+.batchHead h2{font-size:19px}
+#shareTrace{font-size:13px;min-height:36px;padding:0 9px}
+.pathLabels{margin:16px 12px 6px;font-size:11px}
+#batchList{padding:0 5px}
+.pathRow{padding:9px 6px;min-height:65px}
+.pathLabels,.pathRow{gap:3px}
+.step span{font-size:11px}
+.orderName b{font-size:14px}
+.orderName small{font-size:11px}
+#batchNote,#traceDetail,.traceFoot{padding:16px}
+}
+.showSensitive{display:flex;align-items:center;gap:8px;color:var(--muted);font-weight:400;line-height:1.35;margin-top:10px}
+.showSensitive input{accent-color:var(--green);width:17px;height:17px;flex:none;margin:0}

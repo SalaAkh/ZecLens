@@ -7,3 +7,7 @@ order.svg
 order.png
 scanned.txt
 ZecLens-report.json
+
+__pycache__/
+ZecLens-trace.json
+scans.tsv

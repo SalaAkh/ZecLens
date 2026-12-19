@@ -31,7 +31,14 @@ function toast(message) {
   timer = setTimeout(()=>{ $('toast').hidden=true; },2000);
 }
 function short(address) { return address.slice(0,12)+'…'+address.slice(-9); }
+function showTrace() {
+  $('compose').hidden=$('audit').hidden=true;
+  $('tracing').hidden=false;
+  for (const id of ['traceTab','buildTab','auditTab']) $(id).setAttribute('aria-pressed',String(id==='traceTab'));
+}
 function tab(inspectMode) {
+  $('tracing').hidden=true;
+  $('traceTab').setAttribute('aria-pressed','false');
   $('compose').hidden = inspectMode;
   $('audit').hidden = !inspectMode;
   $('buildTab').setAttribute('aria-pressed',String(!inspectMode));
@@ -48,6 +55,8 @@ function renderReport() {
   const box = $('report');
   box.replaceChildren();
   $('export').disabled = !result;
+  $('fullExport').checked=false;
+  $('fullLabel').hidden=!result;
   $('brief').hidden=true;
   $('walletBox').hidden=true;
   $('wallet').removeAttribute('href');
@@ -137,7 +146,7 @@ async function rebuild() {
     $('buildError').textContent = t(e.message);
     $('buildError').hidden = false;
   }
-  tab(!$('audit').hidden);
+  if ($('tracing').hidden) tab(!$('audit').hidden);
 }
 function loadExample() {
   $('address').value=example;
@@ -198,11 +207,12 @@ function download(name,url) {
 }
 function translate() {
   document.documentElement.lang=language?'ru':'en';
-  for (const id of ['closeAI','stopCamera']) $(id).setAttribute('aria-label',t('close'));
+  for (const id of ['closeAI','stopCamera','closeBring']) $(id).setAttribute('aria-label',t('close'));
   $('lang').querySelector('span').textContent=language?'EN':'RU';
   for (const el of document.querySelectorAll('[data-i]')) el.textContent=t(el.dataset.i);
 }
-$('lang').onclick=()=>{language=1-language;translate();rebuild();};
+$('traceTab').onclick=showTrace;
+$('lang').onclick=()=>{language=1-language;translate();refreshTrace();rebuild();};
 $('buildTab').onclick=$('edit').onclick=()=>tab(false);
 $('auditTab').onclick=()=>tab(true);
 $('example').onclick=loadExample;
@@ -237,7 +247,10 @@ $('file').onchange=()=>{
 };
 for (const key of ['match','alter','leak']) $(key).onclick=()=>scenario(key);
 $('export').onclick=()=>{
-  const report={...result,review:currentReview()};
+  const {verdict,findings,differences,walletEligible}=currentReview();
+  const report=$('fullExport').checked?{...result,review:currentReview()}:
+    {format:'zeclens-inspect-v1',review:{verdict,findings,differences,walletEligible}};
+  $('fullExport').checked=false;
   const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
   download('ZecLens-report.json',url);
   setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -264,5 +277,6 @@ window.addEventListener('pagehide',closeCamera);
 $('closeAI').onclick=()=>$('aiDialog').close();
 $('brief').onclick=()=>openBrief(currentReview(),language?'ru':'en',t,add);
 translate();
+const refreshTrace=require('./trace-ui').init({t,add,download});
 loadExample();
 scenario('alter',false);

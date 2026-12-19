@@ -63,8 +63,13 @@ function decodeGrid(grid, version) {
   if (length*8 + start > data.length) return;
   let text = '';
   for (let i=start; i<start+length*8; i+=8) text += String.fromCharCode(parseInt(data.slice(i,i+8),2));
+  // A byte segment ends on a half-byte boundary. Require its terminator and
+  // alternating EC/11 padding. Segno 1.6.6 adds one extra zero byte here.
+  const tail = data.slice(start+length*8);
+  if (!/^0000(00000000)?(1110110000010001)*(11101100)?$/.test(tail)) return;
   const check = new QRCode(version,level);
-  check.addData(text);
+  const buffer = data.match(/.{8}/g).map(byte=>parseInt(byte,2));
+  check.dataCache = QRCode.createBytes({buffer},blocks.getRSBlocks(version,level));
   check.makeImpl(false,mask);
   if (grid.every((row,y)=>row.every((dark,x)=>dark === check.modules[y][x]))) return text;
 }

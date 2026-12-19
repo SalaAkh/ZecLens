@@ -32,7 +32,8 @@ jobs:
       - name: Check browser workflows without payment credentials
         if: matrix.node == 24
         run: |
-          python -m pip install playwright==1.62.0
+          python -m pip install playwright==1.62.0 Pillow==13.0.0 zxing-cpp==3.2.2
+          python checks/verify_trace.py
           python -m playwright install --with-deps chromium
           node service/start.js &
           server=$!

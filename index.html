@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ut44UgSLLi2EOer2wOBxoQAIZ7aVGPYkbkfrhVt5mo4='; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JRymr5ANfHGDkR4sMYQVzBY5+JDnX5QeoEzvoKsfikw='; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>ZecLens · Zcash payment inspector</title>
 <style>*{box-sizing:border-box}
@@ -142,17 +142,143 @@ textarea{font-size:16px}
 .scenarios button{font-size:13px;min-height:44px}
 .totals{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Checkout trace */
+.traceBar,.modes,.batchHead,.pathRow,.traceTicket,.traceFoot,.step{display:flex;align-items:center}
+.traceBar,.batchHead,.traceFoot{justify-content:space-between;gap:14px;flex-wrap:wrap}
+.traceBar{margin-bottom:18px}
+.modes{background:#e0ebe7;gap:2px;padding:4px;border-radius:14px}
+.modes button{min-height:36px;border:0;background:none;color:#466661}
+.modes button[aria-pressed=true]{background:#fff;box-shadow:0 2px 5px #132d2a15;color:#004d40}
+.modes button:hover{color:#003d35}
+.sourceTag,#release{font-size:12px;font-weight:bold;letter-spacing:1px;text-transform:uppercase}
+.sourceTag{color:#48736c;display:flex;align-items:center;gap:8px}
+.sourceTag:not(:empty):before{content:'';width:8px;height:8px;border-radius:50%;background:#228977}
+.traceGrid{display:grid;grid-template-columns:minmax(0,1.74fr) minmax(0,1fr);gap:18px;align-items:start}
+.pathCard,#traceDetail{border:1px solid var(--line);background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 4px 16px #193a3406}
+.batchHead{background:radial-gradient(ellipse at 82% 140%,#166e5e,transparent 68%),#073c37;color:#fff;padding:23px 25px 24px;isolation:isolate;position:relative}
+.batchHead:after{content:'';position:absolute;z-index:-1;inset:0 0 0 30%;background:repeating-radial-gradient(ellipse at 90% 180%,transparent 0 9px,#9ef7d92b 10px,transparent 12px 17px);mask-image:linear-gradient(90deg,transparent,#000)}
+.batchHead h2{font-size:clamp(21px,2vw,27px);margin-top:10px}
+#release{display:inline-flex;align-items:center;gap:6px;border-radius:6px;padding:5px 9px;color:#56230d;background:#ffcd9e;font-size:11px}
+#release:before{content:'';background:currentColor;width:6px;height:6px;border-radius:50%}
+#release.go{background:#acf4d3;color:#094634}
+#shareTrace{border:1px solid #ffffff69;background:#ffffff0d;color:white}
+#shareTrace:hover{background:#ffffff24}
+.pathLabels,.pathRow{display:grid;grid-template-columns:1.08fr repeat(3,minmax(0,1fr));gap:8px}
+.pathLabels{margin:22px 28px 10px;font-size:12px;color:var(--muted);font-weight:600}
+.pathLabels span:not(:first-child){text-align:center}
+.pathLabels span{min-width:0;overflow-wrap:anywhere}
+#batchList{padding:0 12px;max-height:410px;overflow-y:auto;scrollbar-width:thin}
+.pathRow{width:100%;min-height:75px;padding:12px 15px;border:1px solid transparent;background:white;border-radius:12px;font-weight:normal;text-align:left}
+.pathRow:hover{background:#f3f8f6}
+.pathRow:focus-visible{outline-offset:-3px}
+.pathRow[aria-pressed=true]{border-color:#8bc7b6;background:#eff9f4}
+.pathRow.changed[aria-pressed=true],.pathRow.review[aria-pressed=true]{background:#fff7f0;border-color:#f0b393}
+.orderName{overflow-wrap:anywhere;min-width:0}
+.orderName b{font-size:16px}
+.orderName small{display:block;font-size:12px;margin-top:4px;font-family:inherit}
+.step{position:relative;flex-direction:column;min-width:0;gap:6px}
+.step span{max-width:100%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;font-family:monospace;font-size:13px;font-weight:bold}
+.step i{display:grid;place-items:center;background:#d9f4e9;color:#00694f;border-radius:50%;width:27px;height:27px;font:700 16px Arial}
+.step+.step:before{content:'';height:1px;background:#b9d4cb;position:absolute;top:13px;width:calc(100% - 36px);right:calc(50% + 22px)}
+.step.changed{color:#af3725}
+.step.changed i{background:#bd452b;color:white;font-size:21px}
+.review .step i{background:#fff0bf;color:#73491c}
+#batchNote{border-top:1px solid var(--line);padding:16px 24px;margin-top:12px}
+#traceDetail{padding:23px;overflow-wrap:anywhere}
+#traceDetail small{font-family:inherit}
+#traceDetail>.row small{background:#e5f5ef;color:#006d5a;border-radius:7px;padding:4px 9px;font-weight:600;font-size:13px}
+.traceTicket{gap:18px;margin:16px 0}
+.traceTicket img{width:37%;aspect-ratio:1;object-fit:contain;image-rendering:pixelated;border:1px solid var(--line);border-radius:12px}
+.traceTicket strong{display:block;font-size:clamp(21px,2vw,26px);letter-spacing:-.6px;margin:4px 0;line-height:1.1}
+.traceTicket p,.samePay{font-size:14px;color:var(--muted)}
+.samePay{color:var(--green);margin:12px 0;font-weight:600}
+.diagnosis{padding:16px;border-radius:12px;font-size:15px;color:#86321d;background:#fff1e9;line-height:1.4}
+.diagnosis.pass{background:#e4f8ed;color:#005843}
+.diagnosis.review{background:#fff6df;color:#704206}
+.diagnosis p{margin-top:6px;font-size:14px}
+.traceFields{margin-top:14px}
+.traceFields summary{color:var(--green);font-weight:600}
+.traceFields .mono{font-size:12px}
+.traceFoot{padding:20px 23px;background:#e6efeb;border-radius:16px;margin-top:16px}
+.traceFoot>div{flex:1;min-width:min(100%,300px)}
+.traceFoot .hint{margin-top:4px}
+#reprint{background:#006d5a;color:white}
+#reprint:hover{background:#025647}
+#pickBatch{margin-top:18px;width:100%}
+@media(max-width:880px){
+.traceGrid{grid-template-columns:1fr}
+.traceTicket img{max-width:130px}
+.traceBar{gap:10px}
+#reprint{width:100%}
+}
+@media(max-width:560px){
+nav button{padding:0 4px;font-size:13px;gap:4px}
+nav svg{display:none}
+.modes{width:100%}
+.modes button{padding:6px;font-size:13px;flex:1}
+.sourceTag{font-size:10px}
+.batchHead{padding:17px;gap:12px}
+.batchHead h2{font-size:19px}
+#shareTrace{font-size:13px;min-height:36px;padding:0 9px}
+.pathLabels{margin:16px 12px 6px;font-size:11px}
+#batchList{padding:0 5px}
+.pathRow{padding:9px 6px;min-height:65px}
+.pathLabels,.pathRow{gap:3px}
+.step span{font-size:11px}
+.orderName b{font-size:14px}
+.orderName small{font-size:11px}
+#batchNote,#traceDetail,.traceFoot{padding:16px}
+}
+.showSensitive{display:flex;align-items:center;gap:8px;color:var(--muted);font-weight:400;line-height:1.35;margin-top:10px}
+.showSensitive input{accent-color:var(--green);width:17px;height:17px;flex:none;margin:0}
 </style>
 </head>
 <body>
 <header><div class="shell bar">
 <div class="brand"><b><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg></b>ZecLens</div>
-<nav><button id="auditTab" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/><path d="m16 16-1.9-1.9"/></svg> <span data-i="inspect"></span></button>
+<nav><button id="traceTab" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M8 6h8a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h8"/></svg><span data-i="traceTab"></span></button>
+<button id="auditTab" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/><path d="m16 16-1.9-1.9"/></svg> <span data-i="inspect"></span></button>
 <button id="buildTab" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg> <span data-i="create"></span></button></nav>
 <div class="right"><span class="offline"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg> <span data-i="offline"></span></span><button id="lang"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg> <span>RU</span></button></div>
 </div></header>
 <main class="shell">
-<section id="audit">
+<section id="tracing">
+  <div class="intro">
+    <div><h1 data-i="traceTitle"></h1><p data-i="traceSub"></p></div>
+    <button id="bring" class="primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg><span data-i="importBatch"></span></button>
+  </div>
+  <div class="traceBar">
+    <div class="modes"><button id="swap" data-i="swap"></button><button id="leakBatch" data-i="leakBatch"></button><button id="cleanBatch" data-i="cleanBatch"></button></div>
+    <span class="sourceTag" id="sourceTag"></span>
+  </div>
+  <div id="traceStatus" role="status"></div>
+  <div id="traceBody" hidden>
+    <div class="traceGrid">
+      <div class="pathCard">
+        <div class="batchHead"><div><span id="release"></span><h2 id="batchTitle"></h2></div>
+          <button id="shareTrace"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span data-i="privateReport"></span></button>
+        </div>
+        <div class="pathLabels"><span data-i="orderId"></span><span data-i="invoice"></span><span data-i="linkStage"></span><span data-i="qrStage"></span></div>
+        <div id="batchList"></div>
+        <p id="batchNote" class="hint"></p>
+      </div>
+      <div id="traceDetail" aria-live="polite"></div>
+    </div>
+    <div class="traceFoot"><div><strong data-i="tracePrivacy"></strong><p class="hint" data-i="traceOmit"></p></div>
+    <button id="reprint" data-i="reprint"></button></div>
+  </div>
+  <dialog id="bringDialog">
+    <div class="row"><h2 data-i="importBatch"></h2><button id="closeBring" aria-label="Close">×</button></div>
+    <p class="hint" data-i="selectFiles"></p>
+    <code>invoices.tsv<br>links.tsv<br>KZ-41.png &nbsp; KZ-42.png &nbsp; …</code>
+    <p class="hint" data-i="fileSchema"></p>
+    <p class="hint" data-i="trust"></p>
+    <button class="primary" id="pickBatch" data-i="chooseBatch"></button>
+    <input id="batchFiles" type="file" multiple accept=".png,.tsv" hidden>
+  </dialog>
+</section>
+<section id="audit" hidden>
 <div class="intro"><div><h1 data-i="title"></h1><p data-i="sub"></p></div>
 <button class="primary" id="scan"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg> <span data-i="scan"></span></button></div>
 <div class="grid">
@@ -175,6 +301,7 @@ textarea{font-size:16px}
 </div></div>
 <div class="panel results" aria-live="polite">
 <div class="row"><h2 data-i="result"></h2><button id="export" class="text"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1"/><path d="M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1"/></svg> JSON</button></div>
+<label class="showSensitive" hidden id="fullLabel"><input id="fullExport" type="checkbox"> <span data-i="sensitive"></span></label>
 <div id="report"></div>
 <div id="walletBox" hidden><a id="wallet" class="primary"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg> <span data-i="wallet"></span></a><p class="hint" data-i="walletHint"></p></div>
 <button id="brief" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg> <span data-i="brief"></span><small>OVERPAY</small></button>
@@ -201,7 +328,7 @@ textarea{font-size:16px}
 <strong id="sum"></strong><p id="short" class="mono"></p>
 <button id="verify"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg> <span data-i="check"></span></button></div>
 </div></section>
-<footer><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="16" r="1"/><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg> <span data-i="foot"></span></span><small>ZIP 321 &nbsp; / &nbsp; v2.0</small></footer></main>
+<footer><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="16" r="1"/><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg> <span data-i="foot"></span></span><small>ZIP 321 &nbsp; / &nbsp; v3.0</small></footer></main>
 <dialog id="cameraDialog">
 <div class="row"><h2 data-i="scan"></h2><button id="stopCamera" aria-label="Close">×</button></div>
 <video id="video" muted autoplay playsinline></video><p class="hint" data-i="cameraHint"></p>
@@ -214,6 +341,7 @@ textarea{font-size:16px}
 <div id="toast" role="status" hidden></div>
 <script>(()=>{
 const modules={}, cache={};
+modules['src/batches']=function(module){module.exports={"swap":{"invoices":"KZ-41\tzcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=0.025&memo=S1otNDE\nKZ-42\tzcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=0.025&memo=S1otNDI\nKZ-43\tzcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=0.025&memo=S1otNDM\n","links":"KZ-43\tzcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?memo=S1otNDM&amount=0.02500000\nKZ-42\tzcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?memo=S1otNDI&amount=0.02500000\nKZ-41\tzcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?memo=S1otNDE&amount=0.02500000\n","pngs":[["KZ-41","iVBORw0KGgoAAAANSUhEUgAAAcgAAAHIAQAAAADi2kdHAAAC8klEQVR42u1c22ocUQwT/f9/Vkp2bMnbQEsgYFNNCElmx3k4whfJ9oDfvRDLWMYylrGM5f9tidf1+cvvO5+/6t/qHvQk+QvfvWL5c5Yw3PrbsSUK1deNfj5nuxjPBq8wRblp/eWOGjyP4PlE1QKt/VR3gucp/3zFVT44FsqWaYPnofwJFUkPjKgga9E3+XM9nvLFv32lvj2Ap5MX3e7oy8qmg+nkbHfnz4qvbLLyByfVc8Fzt39aGmUTza5s0enVfDRnuxzP9s3BQMVclGCTPy/UQ5Rq0CSlAy/LNxH/PIAnK1+iaUuBWkn0URqa1+RsN8dbdMilIHZ13lWi+Of+/FnVLE3Xcy2+C6PkzwvxdqbRKnE7+rZSL8aas12OJ97ISil+NJ4qOTd4Lo63Xet04G3qIgZD6bnBc7k+9Dgp3rtjBTBnjyV4bsez0Oy2iktF7ZWwKilnu1pPaDWhW5/tlganhhWC5+r8KTRLp4X62qblSiHK2e7Wh9Asczip3BccRjnbxflTHMW0ebmlUc/ot0f0Ie+riLT4JBgz33cFT8o/wTG3SXrDTO3Q4Lm8HupsaZO2E87ZV8vZnqhvVRdx+CWtExM8D+TPdj2bLjEp3uaKUg8d0IcIn+Zz6GwrSapC8FzunzQpQdF2zMXPCb+c7eL8qR9Q+wyjOJI8FDxv1Ldiot0nG+srFoyD5w19yFYC9aktJWliIXguxxMeW1UZuX8SRl1ytrvzpylF/rExlH4seK73Txv+ssFNzGaLOi3B84I+5NtJlkwhXTf97CN4dvVKcu7Y+3QCtP0QPFfnT9Ddb7xCwaU/Zj/7Qv7Em/9pn8VS6duCS852r3/Sw6xtH/GL9SSGfx7wzyacGtv0VRYxl8xrXuAr8100FXE9zo4ZhuC5nn/aTNh4MwbHQG745yk88b6V5GquBPn45yH/pL3ZDbb0STjswfNA/pyvBaNtshi6CP+8Ut+OSWr6ILVH2uTPK/wzb3yOZSxjGctYxvKfrg+/SFJ4qmzFcgAAAABJRU5ErkJggg=="],["KZ-42","iVBORw0KGgoAAAANSUhEUgAAAcgAAAHIAQAAAADi2kdHAAAC8ElEQVR42u1c7UpDUQwLvv87R9nuadI7QRkILWYibMfVHyf0I2l7wXdfiGUsYxnLWMbyf1vi+Xq8+Tp5vNW/1Rn0TfID775i+XeWMNzq17ElDqrPg/p+7nYwngXewRTHTc8nd9TguQTPK6oe0MpPdRI8V/nnM67ywvGgbJk2eC7Kn5cnCtPnGdiib/LneDzliz/9pL5dgGeRF6Dck4q+PNm0MZ3c7ez8iYLseOsLJ62z4DncP3FTJSCaYqA3H83dDsfT86QYqJiLEmzy54Z6SBkTRVIOrGAF4/jnAjxPGVQ09BxKVLiUBjL8c0G8NSlPELs67ypR/HN8fSuSIl2v4Ib5aPLnFn3IUifKVUEVtyXpxj/n509rhRKePknHXZVS7nZ2fWvNz5LhpSNU+7syaO52drw1/LwyUvC1HkvwnI6nmikQZFXiEuhybvCcH2/P2+q3QMVQ5VRVRLnbufyziXyXTgv1tU3LVTWcu52tDxW9LOm9jlDwmlHudrae0KpXd9jS+dw7g+fkeKu+yqEnsNBr0kLmh3bg6dO37RNIb5ipHRo8Z9dD51PNhEll8CGFwjV4DsezNIWTLdn8ktaJCZ4L8me5nk2XmBQv8hK+skIfgk/zOXS2lSRVIXiOjrdnKNMSqFRAqbg+4Ze7nY0nW+q0iKulh/Szt+hDWvr09Qbvd0JenHi7o761NTMPrL6UpImF4Dm5HhKItJWH23qZZsOC53j/pClF/mdjKISXSLnbyf4J9v1sW971ZVDLtLnb8fqQbyfZ+C2KyjD97CV4kreHmrA9EUOLvgz/3MA/bX5IR6BN4lrvM3jO559S9Gy7TP2V1wWX3O1c//T9bNpIAr9ZT2L45wL/LMIpVei2ytKGxYLnbL5y27pHf76Jfy/z8Tv4pybArLxFexaR+WnwXIHny1ZS03TVVguee/yT9mS3vhbqsAfPBflTQpFJtXfNCOGfW+pbsKu4GqT2SJv8uYV/5onPsYxlLGMZy1j+6vUJ15VUdg22sD4AAAAASUVORK5CYII="],["KZ-43","iVBORw0KGgoAAAANSUhEUgAAAcgAAAHIAQAAAADi2kdHAAAC7ElEQVR42u1cy04DQQyz+P9/DoidxM70AKqElAgvQrTbhsNYedhJFvHuBVva0pa2tKUt/7clnuv7xded75f8t7wHfjPiA+9etvw7Swhu9avYBhLV50Z932c7GM8CLzFFumm+U0c1nkvwPFE1QSs/5R3juco/n7gaB8dEWTKt8VyUP/n3YHpeRYu+zp/j8aQv/vTj+nYBniQv9Mxg9I3Mpo3p+Gxn589TCpUTxisnrXvGc7h/Qh0SUtOmi570Kj7qsx2OZ7HLzKn5Lp2USdR4LqiHMoVqDk1YH0dt0qLPdjCe6oYi21bUpdJQvMZnOzneZnZESfQBqDqvKpH9c3y8FUGvdL2mxVdh5Pw53z+lhQJxzZLoqdSTsfpsB+MJbYUe4lJ3hadSzjWes/2zqwkHN+oIVJDyjc92tD6k+DGZMpO2HovxnI7nS1slJPqWV2ZhZDwX6AlV6gY/RAuyogIaz9n5ExwzSSbKvrZouVSIfLaz9SEwmF5Oi+KnauSzHZ0/tZXSHbbKX/VO4zk53sr0AevcCr0iLXh+aAeejZtIJ6XYJ0Sedz20oB6qglaF+A6nCILGc0l9S+lWJnG18Wk8l+RPSZ6UGCjFk7yYr8yvbyuq4hU6aIe05hSM52y+EiIlMNq2ufg+4eeznY2noNgjLpce3M9egyfFIFlv0H5nlkhwvN3CP2XNTAOrLiVxYsF4zo63qMWjYi1xrZdxNsx4TuefLbLqx8JQAloi+WxH58/o+9kSf3UZtG4Yz+H6kE7AC3ay1ss+mvPnhniLS4LXJ2JQDAzzzwV4ss1ZrAWUjBDRdleM5/D8CZVoJXGyv8IZBs/3reCfEnbRpjXv9aQw/1zgn6gylu6oqyxAGxYznrP5Sn8WzYEvNM6q/9o/5/NPaWnr6r0+i0j81HiuwBP3VlLTdIPPOjGea/wz0DdA766L+2Vr8ieFIpFqb80I5p9b6ltlKAgdpNZI6/y5hX/6ic+2tKUtbWlLW/7q+gQyr0iCQQY9CAAAAABJRU5ErkJggg=="]]},"leak":{"invoices":"KZ-41\tzcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=0.025&memo=S1otNDE\nKZ-42\tzcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=0.025&memo=S1otNDI\nKZ-43\tzcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=0.025&memo=S1otNDM\n","links":"KZ-43\tzcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?memo=S1otNDM&amount=0.02500000\nKZ-42\tzcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?memo=S1otNDI&amount=0.02500000\nKZ-41\tzcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?memo=S1otNDEgZGVtb0BleGFtcGxlLm9yZw&amount=0.02500000\n","pngs":[["KZ-41","iVBORw0KGgoAAAANSUhEUgAAAcgAAAHIAQAAAADi2kdHAAAC60lEQVR42u1c0WoDMQwT+/9/9qCNLTktbBQGNtMVtrU9v5zmWJKdID694EhHOtKRjnTk/47E88rfeH6efz++ODfzhvjCp5cj/y4S/Hc40MWBNgpOvuWdxnM0nk+sHol5fpzEfXyZL9SdxnMDnnEQRa7fCXO+jOc2PE/xvMpnFlDjuap+4mRkYUpQcyF2/dyAZ/Lbn1/mtwvwFPlyllPKlvrgFkV+tpPrZ0ihTLXJnC1meziR8ZydnwUWWCWziOZ3JWhcPxfgWaITSnbFRELh6vycj2e6CMdBCObh66rr/NygV/j2HdNNNUPlYjyn+wmFFaqCsoZGd/2M54L81GaLFlFJUHHl/Wwn41n1UxtwEG5bKLt+LvCHyHsi6NeWb3R4bTMW/GwH+0PSPAmyWDRjV2Wp8RyuV8SbFbZbjJf01niuyE/ph3HphWpQ9YqM5wI+RPeHWrMMXZZaWH9u4EMlOcsCwjVtora98Zy+3vKDN3dkjxvWK2vwpKeAaJMnmbPoItXPdrY/1BguG2T8PARb47lAfwbT85oXIkUqr9d4Lqif6vA1x0g8P/OhDfyWMkV0ihi3WkPt923wh2QaIbGL7uhquTWe0+tnGriiT0I3rEir2+vtfH+oNhwJtdUlGIq68Zy+3l59T+jMpqYux3D9bAfjGaGkR/avAPegifntgvW2tcXUYggZ0YSMcBrP4XwodP4dff9uG6B3/VyAJ12EPgEGyFBuOg7Ozw38Fv2QBB2aR7TRIeuVDXwoxJ8VmSLjYG3Pr/GcjSfrJYUJVMggvN9hl/5sY7hgb6VmFsS9NZ6T6+e92wG6E0n9I6FNfraT+W2zFeQUBW14s29mPKfnJ0h4IOdjcIia/TLrzwV6RUELmUYopGViwfk5Hk/o7rKQ8950D1IFGM8leOphb9ywouNi3o+0CM/XU8G4s0xUjPHcUj/1hDBZW2Xdhf3bRfw2qsGiI/HtQEa4/7lGf/rEZ0c60pGOdKQjf3V9A+FDR4O7gVlAAAAAAElFTkSuQmCC"],["KZ-42","iVBORw0KGgoAAAANSUhEUgAAAcgAAAHIAQAAAADi2kdHAAAC8klEQVR42u1c22ocUQwT/f9/Vkp2bMnbQEsgYFNNCElmx3k4whfJ9oDfvRDLWMYylrGM5f9tidf1+cvvO5+/6t/qHvQk+QvfvWL5c5Yw3PrbsSUK1deNfj5nuxjPBq8wRblp/eWOGjyP4PlE1QKt/VR3gucp/3zFVT44FsqWaYPnofwJFUkPjKgga9E3+XM9nvLFv32lvj2Ap5MX3e7oy8qmg+nkbHfnz4qvbLLyByfVc8Fzt39aGmUTza5s0enVfDRnuxzP9s3BQMVclGCTPy/UQ5Rq0CSlAy/LNxH/PIAnK1+iaUuBWkn0URqa1+RsN8dbdMilIHZ13lWi+Of+/FnVLE3Xcy2+C6PkzwvxdqbRKnE7+rZSL8aas12OJ97ISil+NJ4qOTd4Lo63Xet04G3qIgZD6bnBc7k+9Dgp3rtjBTBnjyV4bsez0Oy2iktF7ZWwKilnu1pPaDWhW5/tlganhhWC5+r8KTRLp4X62qblSiHK2e7Wh9Asczip3BccRjnbxflTHMW0ebmlUc/ot0f0Ie+riLT4JBgz33cFT8o/wTG3SXrDTO3Q4Lm8HupsaZO2E87ZV8vZnqhvVRdx+CWtExM8D+TPdj2bLjEp3uaKUg8d0IcIn+Zz6GwrSapC8FzunzQpQdF2zMXPCb+c7eL8qR9Q+wyjOJI8FDxv1Ldiot0nG+srFoyD5w19yFYC9aktJWliIXguxxMeW1UZuX8SRl1ytrvzpylF/rExlH4seK73Txv+ssFNzGaLOi3B84I+5NtJlkwhXTf97CN4dvVKcu7Y+3QCtP0QPFfnT9Ddb7xCwaU/Zj/7Qv7Em/9pn8VS6duCS852r3/Sw6xtH/GL9SSGfx7wzyacGtv0VRYxl8xrXuAr8100FXE9zo4ZhuC5nn/aTNh4MwbHQG745yk88b6V5GquBPn45yH/pL3ZDbb0STjswfNA/pyvBaNtshi6CP+8Ut+OSWr6ILVH2uTPK/wzb3yOZSxjGctYxvKfrg+/SFJ4qmzFcgAAAABJRU5ErkJggg=="],["KZ-43","iVBORw0KGgoAAAANSUhEUgAAAcgAAAHIAQAAAADi2kdHAAAC7ElEQVR42u1cy04DQQyz+P9/DoidxM70AKqElAgvQrTbhsNYedhJFvHuBVva0pa2tKUt/7clnuv7xded75f8t7wHfjPiA+9etvw7Swhu9avYBhLV50Z932c7GM8CLzFFumm+U0c1nkvwPFE1QSs/5R3juco/n7gaB8dEWTKt8VyUP/n3YHpeRYu+zp/j8aQv/vTj+nYBniQv9Mxg9I3Mpo3p+Gxn589TCpUTxisnrXvGc7h/Qh0SUtOmi570Kj7qsx2OZ7HLzKn5Lp2USdR4LqiHMoVqDk1YH0dt0qLPdjCe6oYi21bUpdJQvMZnOzneZnZESfQBqDqvKpH9c3y8FUGvdL2mxVdh5Pw53z+lhQJxzZLoqdSTsfpsB+MJbYUe4lJ3hadSzjWes/2zqwkHN+oIVJDyjc92tD6k+DGZMpO2HovxnI7nS1slJPqWV2ZhZDwX6AlV6gY/RAuyogIaz9n5ExwzSSbKvrZouVSIfLaz9SEwmF5Oi+KnauSzHZ0/tZXSHbbKX/VO4zk53sr0AevcCr0iLXh+aAeejZtIJ6XYJ0Sedz20oB6qglaF+A6nCILGc0l9S+lWJnG18Wk8l+RPSZ6UGCjFk7yYr8yvbyuq4hU6aIe05hSM52y+EiIlMNq2ufg+4eeznY2noNgjLpce3M9egyfFIFlv0H5nlkhwvN3CP2XNTAOrLiVxYsF4zo63qMWjYi1xrZdxNsx4TuefLbLqx8JQAloi+WxH58/o+9kSf3UZtG4Yz+H6kE7AC3ay1ss+mvPnhniLS4LXJ2JQDAzzzwV4ss1ZrAWUjBDRdleM5/D8CZVoJXGyv8IZBs/3reCfEnbRpjXv9aQw/1zgn6gylu6oqyxAGxYznrP5Sn8WzYEvNM6q/9o/5/NPaWnr6r0+i0j81HiuwBP3VlLTdIPPOjGea/wz0DdA766L+2Vr8ieFIpFqb80I5p9b6ltlKAgdpNZI6/y5hX/6ic+2tKUtbWlLW/7q+gQyr0iCQQY9CAAAAABJRU5ErkJggg=="]]},"clean":{"invoices":"KZ-41\tzcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=0.025&memo=S1otNDE\nKZ-42\tzcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=0.025&memo=S1otNDI\nKZ-43\tzcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?amount=0.025&memo=S1otNDM\n","links":"KZ-43\tzcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?memo=S1otNDM&amount=0.02500000\nKZ-42\tzcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?memo=S1otNDI&amount=0.02500000\nKZ-41\tzcash:ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez?memo=S1otNDE&amount=0.02500000\n","pngs":[["KZ-41","iVBORw0KGgoAAAANSUhEUgAAAcgAAAHIAQAAAADi2kdHAAAC8ElEQVR42u1c7UpDUQwLvv87R9nuadI7QRkILWYibMfVHyf0I2l7wXdfiGUsYxnLWMbyf1vi+Xq8+Tp5vNW/1Rn0TfID775i+XeWMNzq17ElDqrPg/p+7nYwngXewRTHTc8nd9TguQTPK6oe0MpPdRI8V/nnM67ywvGgbJk2eC7Kn5cnCtPnGdiib/LneDzliz/9pL5dgGeRF6Dck4q+PNm0MZ3c7ez8iYLseOsLJ62z4DncP3FTJSCaYqA3H83dDsfT86QYqJiLEmzy54Z6SBkTRVIOrGAF4/jnAjxPGVQ09BxKVLiUBjL8c0G8NSlPELs67ypR/HN8fSuSIl2v4Ib5aPLnFn3IUifKVUEVtyXpxj/n509rhRKePknHXZVS7nZ2fWvNz5LhpSNU+7syaO52drw1/LwyUvC1HkvwnI6nmikQZFXiEuhybvCcH2/P2+q3QMVQ5VRVRLnbufyziXyXTgv1tU3LVTWcu52tDxW9LOm9jlDwmlHudrae0KpXd9jS+dw7g+fkeKu+yqEnsNBr0kLmh3bg6dO37RNIb5ipHRo8Z9dD51PNhEll8CGFwjV4DsezNIWTLdn8ktaJCZ4L8me5nk2XmBQv8hK+skIfgk/zOXS2lSRVIXiOjrdnKNMSqFRAqbg+4Ze7nY0nW+q0iKulh/Szt+hDWvr09Qbvd0JenHi7o761NTMPrL6UpImF4Dm5HhKItJWH23qZZsOC53j/pClF/mdjKISXSLnbyf4J9v1sW971ZVDLtLnb8fqQbyfZ+C2KyjD97CV4kreHmrA9EUOLvgz/3MA/bX5IR6BN4lrvM3jO559S9Gy7TP2V1wWX3O1c//T9bNpIAr9ZT2L45wL/LMIpVei2ytKGxYLnbL5y27pHf76Jfy/z8Tv4pybArLxFexaR+WnwXIHny1ZS03TVVguee/yT9mS3vhbqsAfPBflTQpFJtXfNCOGfW+pbsKu4GqT2SJv8uYV/5onPsYxlLGMZy1j+6vUJ15VUdg22sD4AAAAASUVORK5CYII="],["KZ-42","iVBORw0KGgoAAAANSUhEUgAAAcgAAAHIAQAAAADi2kdHAAAC8klEQVR42u1c22ocUQwT/f9/Vkp2bMnbQEsgYFNNCElmx3k4whfJ9oDfvRDLWMYylrGM5f9tidf1+cvvO5+/6t/qHvQk+QvfvWL5c5Yw3PrbsSUK1deNfj5nuxjPBq8wRblp/eWOGjyP4PlE1QKt/VR3gucp/3zFVT44FsqWaYPnofwJFUkPjKgga9E3+XM9nvLFv32lvj2Ap5MX3e7oy8qmg+nkbHfnz4qvbLLyByfVc8Fzt39aGmUTza5s0enVfDRnuxzP9s3BQMVclGCTPy/UQ5Rq0CSlAy/LNxH/PIAnK1+iaUuBWkn0URqa1+RsN8dbdMilIHZ13lWi+Of+/FnVLE3Xcy2+C6PkzwvxdqbRKnE7+rZSL8aas12OJ97ISil+NJ4qOTd4Lo63Xet04G3qIgZD6bnBc7k+9Dgp3rtjBTBnjyV4bsez0Oy2iktF7ZWwKilnu1pPaDWhW5/tlganhhWC5+r8KTRLp4X62qblSiHK2e7Wh9Asczip3BccRjnbxflTHMW0ebmlUc/ot0f0Ie+riLT4JBgz33cFT8o/wTG3SXrDTO3Q4Lm8HupsaZO2E87ZV8vZnqhvVRdx+CWtExM8D+TPdj2bLjEp3uaKUg8d0IcIn+Zz6GwrSapC8FzunzQpQdF2zMXPCb+c7eL8qR9Q+wyjOJI8FDxv1Ldiot0nG+srFoyD5w19yFYC9aktJWliIXguxxMeW1UZuX8SRl1ytrvzpylF/rExlH4seK73Txv+ssFNzGaLOi3B84I+5NtJlkwhXTf97CN4dvVKcu7Y+3QCtP0QPFfnT9Ddb7xCwaU/Zj/7Qv7Em/9pn8VS6duCS852r3/Sw6xtH/GL9SSGfx7wzyacGtv0VRYxl8xrXuAr8100FXE9zo4ZhuC5nn/aTNh4MwbHQG745yk88b6V5GquBPn45yH/pL3ZDbb0STjswfNA/pyvBaNtshi6CP+8Ut+OSWr6ILVH2uTPK/wzb3yOZSxjGctYxvKfrg+/SFJ4qmzFcgAAAABJRU5ErkJggg=="],["KZ-43","iVBORw0KGgoAAAANSUhEUgAAAcgAAAHIAQAAAADi2kdHAAAC7ElEQVR42u1cy04DQQyz+P9/DoidxM70AKqElAgvQrTbhsNYedhJFvHuBVva0pa2tKUt/7clnuv7xded75f8t7wHfjPiA+9etvw7Swhu9avYBhLV50Z932c7GM8CLzFFumm+U0c1nkvwPFE1QSs/5R3juco/n7gaB8dEWTKt8VyUP/n3YHpeRYu+zp/j8aQv/vTj+nYBniQv9Mxg9I3Mpo3p+Gxn589TCpUTxisnrXvGc7h/Qh0SUtOmi570Kj7qsx2OZ7HLzKn5Lp2USdR4LqiHMoVqDk1YH0dt0qLPdjCe6oYi21bUpdJQvMZnOzneZnZESfQBqDqvKpH9c3y8FUGvdL2mxVdh5Pw53z+lhQJxzZLoqdSTsfpsB+MJbYUe4lJ3hadSzjWes/2zqwkHN+oIVJDyjc92tD6k+DGZMpO2HovxnI7nS1slJPqWV2ZhZDwX6AlV6gY/RAuyogIaz9n5ExwzSSbKvrZouVSIfLaz9SEwmF5Oi+KnauSzHZ0/tZXSHbbKX/VO4zk53sr0AevcCr0iLXh+aAeejZtIJ6XYJ0Sedz20oB6qglaF+A6nCILGc0l9S+lWJnG18Wk8l+RPSZ6UGCjFk7yYr8yvbyuq4hU6aIe05hSM52y+EiIlMNq2ufg+4eeznY2noNgjLpce3M9egyfFIFlv0H5nlkhwvN3CP2XNTAOrLiVxYsF4zo63qMWjYi1xrZdxNsx4TuefLbLqx8JQAloi+WxH58/o+9kSf3UZtG4Yz+H6kE7AC3ay1ss+mvPnhniLS4LXJ2JQDAzzzwV4ss1ZrAWUjBDRdleM5/D8CZVoJXGyv8IZBs/3reCfEnbRpjXv9aQw/1zgn6gylu6oqyxAGxYznrP5Sn8WzYEvNM6q/9o/5/NPaWnr6r0+i0j81HiuwBP3VlLTdIPPOjGea/wz0DdA766L+2Vr8ieFIpFqb80I5p9b6ltlKAgdpNZI6/y5hX/6ic+2tKUtbWlLW/7q+gQyr0iCQQY9CAAAAABJRU5ErkJggg=="]]}}};
 modules['vendor/QRCode/QR8bitByte']=function(module, require){
 var QRMode = require('vendor/QRCode/QRMode');
 
@@ -1665,7 +1793,14 @@ function toast(message) {
   timer = setTimeout(()=>{ $('toast').hidden=true; },2000);
 }
 function short(address) { return address.slice(0,12)+'…'+address.slice(-9); }
+function showTrace() {
+  $('compose').hidden=$('audit').hidden=true;
+  $('tracing').hidden=false;
+  for (const id of ['traceTab','buildTab','auditTab']) $(id).setAttribute('aria-pressed',String(id==='traceTab'));
+}
 function tab(inspectMode) {
+  $('tracing').hidden=true;
+  $('traceTab').setAttribute('aria-pressed','false');
   $('compose').hidden = inspectMode;
   $('audit').hidden = !inspectMode;
   $('buildTab').setAttribute('aria-pressed',String(!inspectMode));
@@ -1682,6 +1817,8 @@ function renderReport() {
   const box = $('report');
   box.replaceChildren();
   $('export').disabled = !result;
+  $('fullExport').checked=false;
+  $('fullLabel').hidden=!result;
   $('brief').hidden=true;
   $('walletBox').hidden=true;
   $('wallet').removeAttribute('href');
@@ -1771,7 +1908,7 @@ async function rebuild() {
     $('buildError').textContent = t(e.message);
     $('buildError').hidden = false;
   }
-  tab(!$('audit').hidden);
+  if ($('tracing').hidden) tab(!$('audit').hidden);
 }
 function loadExample() {
   $('address').value=example;
@@ -1832,11 +1969,12 @@ function download(name,url) {
 }
 function translate() {
   document.documentElement.lang=language?'ru':'en';
-  for (const id of ['closeAI','stopCamera']) $(id).setAttribute('aria-label',t('close'));
+  for (const id of ['closeAI','stopCamera','closeBring']) $(id).setAttribute('aria-label',t('close'));
   $('lang').querySelector('span').textContent=language?'EN':'RU';
   for (const el of document.querySelectorAll('[data-i]')) el.textContent=t(el.dataset.i);
 }
-$('lang').onclick=()=>{language=1-language;translate();rebuild();};
+$('traceTab').onclick=showTrace;
+$('lang').onclick=()=>{language=1-language;translate();refreshTrace();rebuild();};
 $('buildTab').onclick=$('edit').onclick=()=>tab(false);
 $('auditTab').onclick=()=>tab(true);
 $('example').onclick=loadExample;
@@ -1871,7 +2009,10 @@ $('file').onchange=()=>{
 };
 for (const key of ['match','alter','leak']) $(key).onclick=()=>scenario(key);
 $('export').onclick=()=>{
-  const report={...result,review:currentReview()};
+  const {verdict,findings,differences,walletEligible}=currentReview();
+  const report=$('fullExport').checked?{...result,review:currentReview()}:
+    {format:'zeclens-inspect-v1',review:{verdict,findings,differences,walletEligible}};
+  $('fullExport').checked=false;
   const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
   download('ZecLens-report.json',url);
   setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -1898,6 +2039,7 @@ window.addEventListener('pagehide',closeCamera);
 $('closeAI').onclick=()=>$('aiDialog').close();
 $('brief').onclick=()=>openBrief(currentReview(),language?'ru':'en',t,add);
 translate();
+const refreshTrace=require('src/trace-ui').init({t,add,download});
 loadExample();
 scenario('alter',false);
 
@@ -2085,6 +2227,39 @@ module.exports={openBrief};
 modules['src/copy']=function(module, require){
 'use strict';
 module.exports = {
+  sensitive:['Include addresses, amounts and text in JSON','Включить в JSON адреса, суммы и тексты'],
+  traceTab:['Trace','Заказы'], traceTitle:['Checkout trace','Сверка заказов'],
+  traceSub:['Check every Zcash invoice against its payment link and final QR.','Сверьте каждый счёт Zcash с платёжной ссылкой и готовым QR-кодом.'],
+  importBatch:['Import batch','Загрузить заказы'], swap:['Swapped QRs','QR перепутаны'],
+  leakBatch:['Exposed email','Email в ссылке'], cleanBatch:['Clean batch','Без ошибок'],
+  testSource:['Testnet sample','Пример Testnet'],yourBatch:['Local files','Ваши файлы'],
+  regenerated:['Reprinted from links','QR из ссылок'],privateReport:['Redacted JSON','JSON без реквизитов'],
+  releaseBlock:['Hold release','Остановить выпуск'],releaseGo:['Checks passed','Проверка пройдена'],
+  blockedCount:['Orders held','Требуют проверки'],passCount:['Orders passed','Все заказы прошли'],
+  orderId:['Order','Заказ'],invoice:['Invoice','Счёт'],linkStage:['Link','Ссылка'],qrStage:['QR code','QR-код'],
+  changedAt:['First difference','Первое отличие'], sameAs:['This QR matches invoice','Этот QR совпадает со счётом'],
+  ambiguous:['Several invoices have identical payment fields. They cannot be distinguished.','У нескольких счетов одинаковые реквизиты. Различить их нельзя.'],
+  holdAdvice:['Check which order ID was used to select the QR image.','Проверьте, по какому номеру заказа выбирается QR.'],
+  linkAdvice:['Fix the checkout link first. Reprinting alone cannot repair it.','Сначала исправьте платёжную ссылку. Перепечатка QR не устранит ошибку.'],
+  noDiff:['All three stages agree','Все три этапа совпадают'],
+  samePay:['Same recipient and amount','Адрес и сумма совпадают'],
+  inspectRow:['Payment fields','Платёжные поля'], risks:['Review required','Нужна проверка'],
+  tracePrivacy:['What the report reveals','Что попадёт в отчёт'],
+  traceOmit:['The JSON contains row numbers, field names and flags. It omits IDs, addresses, amounts and message text.','В JSON остаются номера строк, названия полей и предупреждения. Номера заказов, адреса, суммы и тексты исключены.'],
+  reprint:['Rebuild sample QRs from links','Пересобрать QR из ссылок'],
+  selectFiles:['Select the two tab-separated files and all matching PNGs together. Up to 32 orders.','Выберите сразу две таблицы TSV и все соответствующие PNG. До 32 заказов.'],
+  fileSchema:['One row per order in each table, without a header. Use the order ID, a tab, then a ZIP 321 URI. Name each PNG after its order ID.','В каждой таблице по строке на заказ без заголовка. Номер заказа, табуляция, затем ссылка ZIP 321. Назовите PNG по номеру заказа.'],
+  trust:['Use an independent invoice export. Only import static, upright QR images. Files are read on this device.','Возьмите счета из независимого источника. Нужны статичные QR без поворота. Файлы обрабатываются локально.'],
+  chooseBatch:['Choose files','Выбрать файлы'],
+  traceHint:['Each row shows decoded memos. Select one to inspect all payment fields.','В строках видны заметки. Выберите заказ, чтобы проверить все поля.'],
+  traceFixed:['New QR pixels were generated and decoded locally. The invoices and links are unchanged.','Новые QR созданы и считаны локально. Счета и ссылки остались без изменений.'],
+  TRACE_SIZE:['Use 1–32 rows, PNGs up to 5 MiB each and up to 24 MiB in total.','Нужны 1–32 строки, PNG до 5 МиБ каждый, всего до 24 МиБ.'],
+  TRACE_FORMAT:['Check the TSV format and unique IDs. Use letters A–Z, a–z, digits, hyphens or underscores.','Проверьте формат TSV и уникальность номеров. Используйте латинские буквы, цифры, дефис или подчёркивание.'],
+  TRACE_KEYS:['Select invoices.tsv, links.tsv and one matching ID.png for every order.','Выберите invoices.tsv, links.tsv и по одному файлу ID.png на каждый заказ.'],
+  TRACE_QR:['Unreadable QR or unsupported request in row','Не удалось распознать QR или запрос в строке'],
+  TRACE_LINK:['Invalid payment link in row','Некорректная ссылка в строке'],
+  TRACE_INVOICE:['Invalid invoice in row','Некорректный счёт в строке'],
+  TRACE_ERROR:['Unable to read this batch. Check the files and try again.','Не удалось прочитать файлы. Проверьте их и попробуйте ещё раз.'],
   close:['Close','Закрыть'],
   title:['Check a Zcash payment','Проверка платежа Zcash'],
   sub:['Compare the amount and every recipient before opening your wallet.','Сверьте сумму и всех получателей до открытия кошелька.'],
@@ -2253,8 +2428,13 @@ function decodeGrid(grid, version) {
   if (length*8 + start > data.length) return;
   let text = '';
   for (let i=start; i<start+length*8; i+=8) text += String.fromCharCode(parseInt(data.slice(i,i+8),2));
+  // A byte segment ends on a half-byte boundary. Require its terminator and
+  // alternating EC/11 padding. Segno 1.6.6 adds one extra zero byte here.
+  const tail = data.slice(start+length*8);
+  if (!/^0000(00000000)?(1110110000010001)*(11101100)?$/.test(tail)) return;
   const check = new QRCode(version,level);
-  check.addData(text);
+  const buffer = data.match(/.{8}/g).map(byte=>parseInt(byte,2));
+  check.dataCache = QRCode.createBytes({buffer},blocks.getRSBlocks(version,level));
   check.makeImpl(false,mask);
   if (grid.every((row,y)=>row.every((dark,x)=>dark === check.modules[y][x]))) return text;
 }
@@ -2475,6 +2655,287 @@ function review(expected, actual) {
 module.exports = {review};
 
 };
+modules['src/trace-ui']=function(module, require){
+'use strict';
+const {trace,parseTable,checkKeys,MAX_BYTES,MAX_ROWS}=require('src/trace');
+const {readImage,draw,readPixels}=require('src/qr');
+const {detector,nativeRead}=require('src/camera');
+const {compare}=require('src/request');
+const batches=require('src/batches');
+const $=id=>document.getElementById(id);
+const buttons={swap:'swap',leak:'leakBatch',clean:'cleanBatch'};
+const stages=['invoice','link','qr'];
+const labels=['invoice','linkStage','qrStage'];
+
+function imported(files) {
+  if (files.length>MAX_ROWS+2 || files.reduce((s,f)=>s+f.size,0)>24*1024*1024) throw Error('TRACE_SIZE');
+  const byName=new Map(files.map(file=>[file.name,file]));
+  const tables=['invoices.tsv','links.tsv'].map(name=>byName.get(name));
+  if (files.length!==byName.size || tables.some(f=>!f)) throw Error('TRACE_KEYS');
+  if (tables.some(f=>f.size>MAX_BYTES)) throw Error('TRACE_SIZE');
+  const pngs=new Map();
+  for (const file of files) {
+    if (tables.includes(file)) continue;
+    if (!file.name.endsWith('.png')) throw Error('TRACE_KEYS');
+    if (file.size>5*1024*1024) throw Error('TRACE_SIZE');
+    pngs.set(file.name.slice(0,-4),file);
+  }
+  return Promise.all(tables.map(f=>f.text())).then(([invoices,links])=>({invoices,links,pngs}));
+}
+
+async function staticPNG(blob) {
+  const bytes=new Uint8Array(await blob.arrayBuffer());
+  const view=new DataView(bytes.buffer);
+  if (view.getUint32(0)!==0x89504e47 || view.getUint32(4)!==0x0d0a1a0a ||
+      view.getUint32(16)>4096 || view.getUint32(20)>4096) throw Error();
+  for (let p=8;p+12<=bytes.length;p+=view.getUint32(p)+12) {
+    const type=view.getUint32(p+4);
+    if (type===0x6163544c) throw Error(); // acTL (animated PNG)
+    if (type===0x49454e44) return new Blob([bytes],{type:'image/png'});
+  }
+  throw Error();
+}
+
+function init({t,add,download}) {
+  let generation=0,state=null,selected=0,problem;
+  function fieldName(field) {
+    return t(['memo','amount','message','label'].includes(field)?field+'Change':field);
+  }
+  function detail(row) {
+    const box=$('traceDetail');
+    box.replaceChildren();
+    const head=add(box,'div','','row');
+    add(head,'h2',row.id);
+    add(head,'small',row.qr.network);
+    const ticket=add(box,'div','','traceTicket');
+    const image=add(ticket,'img','');
+    image.src=state.images.get(row.id);
+    image.alt=t('qrStage')+' '+row.id;
+    const info=add(ticket,'div','');
+    add(info,'small',t('observed'));
+    add(info,'strong',row.qr.total===null?t('unknown'):row.qr.total+' ZEC');
+    add(info,'p',row.qr.payments.length===1?row.qr.payments[0].receivers.join(' + '):
+      t('count')+' · '+row.qr.payments.length);
+    const samePay=stages.every(key=>compare(row.invoice,row[key]).every(d=>['memo','message','label'].includes(d.field)));
+    if (samePay && row.firstDifference) add(box,'div','✓  '+t('samePay'),'samePay');
+    const note=add(box,'div','','diagnosis '+row.status);
+    if (row.firstDifference) {
+      const link=row.firstDifference==='link';
+      add(note,'strong',t('changedAt')+' · '+t(link?'linkStage':'qrStage'));
+      for (const [name,changes] of [['linkStage',row.linkChanges],['qrStage',row.qrChanges]]) {
+        if (changes.length) add(note,'p',t(name)+' · '+changes.map(d=>'#'+d.index+' '+fieldName(d.field)).join(', '));
+      }
+      if (row.sameAsRow) add(note,'p',t('sameAs')+' '+state.rows[row.sameAsRow-1].id+'.');
+      add(note,'p',t(link?'linkAdvice':'holdAdvice'));
+    } else add(note,'strong',t(row.status==='pass'?'noDiff':'risks'));
+    if (row.ambiguous) add(note,'p',t('ambiguous'));
+    for (const flag of row.flags) {
+      if (!['MULTIPLE','PUBLIC_MEMO'].includes(flag)) add(note,'p',t(flag));
+    }
+    const fields=add(box,'details','','traceFields');
+    add(fields,'summary',t('inspectRow'));
+    for (const [i,key] of stages.entries()) {
+      add(fields,'h3',t(labels[i])+' · '+row[key].network);
+      for (const p of row[key].payments) {
+        add(fields,'strong','#'+p.index+' · '+(p.amount===undefined?t('unknown'):p.amount+' ZEC'));
+        add(fields,'div',p.address,'mono');
+        for (const k of ['memo','message','label']) {
+          if (k in p) add(fields,'p',t(k==='memo'?'memoName':k)+' · '+JSON.stringify(p[k]));
+        }
+      }
+    }
+  }
+  function render() {
+    const status=$('traceStatus');
+    status.hidden=!!state;
+    $('traceBody').hidden=!state;
+    for (const [mode,id] of Object.entries(buttons)) $(id).setAttribute('aria-pressed',String(mode===state?.mode));
+    $('sourceTag').textContent=state?t(state.rebuilt?'regenerated':state.mode?'testSource':'yourBatch'):'';
+    if (!state) {
+      status.textContent=problem?t(problem[1])+(problem[2]||''):t('wait');
+      status.className=problem?'summary mismatch':'hint';
+      return;
+    }
+    const {rows,report,mode,rebuilt}=state;
+    $('release').textContent=t(report.blocked?'releaseBlock':'releaseGo');
+    $('release').className=report.blocked?'hold':'go';
+    $('batchTitle').textContent=report.blocked?t('blockedCount')+' · '+report.blocked+' / '+rows.length:
+      t('passCount')+' · '+rows.length+' / '+rows.length;
+    $('batchNote').textContent=t(rebuilt?'traceFixed':'traceHint');
+    $('reprint').hidden=!mode || rebuilt || !report.blocked;
+    const list=$('batchList');
+    list.replaceChildren();
+    for (const [i,row] of rows.entries()) {
+      const button=add(list,'button','','pathRow '+row.status);
+      button.setAttribute('aria-pressed',String(i===selected));
+      const name=add(button,'span','','orderName');
+      add(name,'b',row.id);
+      add(name,'small',row.invoice.total===null?t('unknown'):row.invoice.total+' ZEC');
+      for (const [j,key] of stages.entries()) {
+        const payments=row[key].payments;
+        const memo=payments.length===1 && payments[0].memo;
+        const changed=key==='link'?row.linkChanges.length:key==='qr'?row.finalChanges.length:0;
+        const cell=add(button,'span','','step'+(changed?' changed':''));
+        add(cell,'i',changed?'×':row.status==='review'?'!':'✓');
+        const value=add(cell,'span',memo || (payments.length===1?payments[0].type:t('count')+' '+payments.length));
+        value.title=value.textContent;
+        cell.setAttribute('aria-label',t(labels[j])+' '+value.textContent);
+      }
+      button.onclick=()=>{
+        selected=i;
+        for (const item of list.children) item.setAttribute('aria-pressed',String(item===button));
+        detail(row);
+        if (matchMedia('(max-width:880px)').matches) $('traceDetail').scrollIntoView({block:'nearest'});
+      };
+    }
+    detail(rows[selected]);
+  }
+  async function run(mode,files,rebuilt=false) {
+    const id=++generation;
+    state=null;
+    problem=null;
+    $('batchList').replaceChildren();
+    $('traceDetail').replaceChildren();
+    render();
+    try {
+      const input=mode?batches[mode]:await imported(files);
+      const invoices=parseTable(input.invoices),links=parseTable(input.links);
+      const pngs=new Map(input.pngs),scans=new Map(),images=new Map();
+      checkKeys(invoices,links);
+      checkKeys(invoices,pngs);
+      const reader=mode?null:await detector();
+      for (const key of invoices.keys()) {
+        if (id!==generation) return;
+        try {
+          let uri,image;
+          if (rebuilt) {
+            const canvas=document.createElement('canvas');
+            draw(canvas,links.get(key));
+            uri=readPixels(canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height));
+            image=canvas.toDataURL();
+          } else {
+            const bytes=mode?new Blob([Uint8Array.from(atob(pngs.get(key)),c=>c.charCodeAt(0))]):pngs.get(key);
+            const png=await staticPNG(bytes);
+            uri=await readImage(png,reader,nativeRead);
+            image=await new Promise((resolve,reject)=>{
+              const file=new FileReader();
+              file.onload=()=>resolve(file.result);
+              file.onerror=reject;
+              file.readAsDataURL(png);
+            });
+          }
+          scans.set(key,uri);
+          images.set(key,image);
+        } catch {throw Error('TRACE_QR #'+(scans.size+1));}
+      }
+      const result=await trace(invoices,links,scans);
+      if (id!==generation) return;
+      selected=Math.max(0,result.rows.findIndex(r=>r.status!=='pass'));
+      state={...result,mode,images,rebuilt};
+    } catch (err) {
+      if (id!==generation) return;
+      problem=/^(TRACE_[A-Z]+)( #\d+)?$/.exec(err.message)||['','TRACE_ERROR'];
+    }
+    render();
+  }
+  $('shareTrace').onclick=()=>{
+    if (!state) return;
+    const url=URL.createObjectURL(new Blob([JSON.stringify(state.report,null,2)],{type:'application/json'}));
+    download('ZecLens-trace.json',url);
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
+  $('bring').onclick=()=>$('bringDialog').showModal();
+  $('closeBring').onclick=()=>$('bringDialog').close();
+  $('pickBatch').onclick=()=>$('batchFiles').click();
+  $('batchFiles').onchange=()=>{
+    const files=Array.from($('batchFiles').files);
+    $('batchFiles').value='';
+    $('bringDialog').close();
+    if (files.length) run(null,files);
+  };
+  for (const [mode,button] of Object.entries(buttons)) $(button).onclick=()=>run(mode);
+  $('reprint').onclick=()=>{if (state?.mode) run(state.mode,null,true);};
+  run('swap');
+  return render;
+}
+module.exports={init};
+
+};
+modules['src/trace']=function(module, require){
+'use strict';
+const {inspect,compare}=require('src/request');
+const {review}=require('src/review');
+
+const MAX_ROWS=32;
+const MAX_BYTES=MAX_ROWS*16500;
+const validID=id=>typeof id==='string' && /^[A-Za-z0-9_-]{1,48}$/.test(id);
+
+// File names are join keys. Never infer identities from selection or row order.
+function parseTable(text) {
+  if (typeof text!=='string' || text.length>MAX_BYTES) throw Error('TRACE_SIZE');
+  const lines=text.replace(/^\uFEFF/,'').replace(/\r?\n$/,'').split(/\r?\n/);
+  if (lines.length>MAX_ROWS) throw Error('TRACE_SIZE');
+  const rows=new Map();
+  for (const line of lines) {
+    const [id,uri,extra]=line.split('\t');
+    if (!validID(id) || !uri || extra!==undefined || rows.has(id)) throw Error('TRACE_FORMAT');
+    rows.set(id,uri);
+  }
+  return rows;
+}
+
+function checkKeys(invoices,other) {
+  if (invoices.size!==other.size || [...invoices.keys()].some(id=>!other.has(id))) {
+    throw Error('TRACE_KEYS');
+  }
+}
+
+async function readStage(uri,stage,row) {
+  try { return await inspect(uri); }
+  catch { throw Error('TRACE_'+stage+' #'+row); }
+}
+
+// No raw invoice fields, file names or user-chosen identifiers in the shared view.
+function redacted(rows) {
+  return {format:'zeclens-trace-v1',blocked:rows.filter(row=>row.status!=='pass').length,
+    rows:rows.map(({row,status,firstDifference,linkChanges,qrChanges,finalChanges,
+      sameAsRow,ambiguous,flags})=>({row,status,firstDifference,linkChanges,qrChanges,
+        finalChanges,sameAsRow,ambiguous,flags}))};
+}
+
+async function trace(invoices,links,scans) {
+  checkKeys(invoices,links);
+  checkKeys(invoices,scans);
+  if (!invoices.size || invoices.size>MAX_ROWS) throw Error('TRACE_SIZE');
+  const rows=[];
+  for (const [id,uri] of invoices) {
+    if (!validID(id)) throw Error('TRACE_FORMAT');
+    const row=rows.length+1;
+    const invoice=await readStage(uri,'INVOICE',row);
+    const link=await readStage(links.get(id),'LINK',row);
+    const qr=await readStage(scans.get(id),'QR',row);
+    const linkChanges=compare(invoice,link);
+    const qrChanges=compare(link,qr);
+    const finalChanges=compare(invoice,qr);
+    const firstDifference=linkChanges.length?'link':qrChanges.length?'qr':null;
+    const flags=[...new Set([invoice,link,qr].flatMap(stage=>review(invoice,stage).findings))];
+    rows.push({id,row,invoice,link,qr,linkChanges,qrChanges,finalChanges,firstDifference,flags});
+  }
+  for (const r of rows) {
+    const matches=rows.filter(other=>!compare(other.invoice,r.qr).length);
+    r.ambiguous=matches.length>1 ||
+      rows.some(other=>other!==r && !compare(other.invoice,r.invoice).length);
+    r.sameAsRow=matches.length===1 && matches[0]!==r ? matches[0].row : null;
+    // Multiple outputs and visible memos are allowed if intentionally present.
+    const risk=r.flags.some(f=>!['MULTIPLE','PUBLIC_MEMO'].includes(f));
+    r.status=r.firstDifference?'changed':risk || r.ambiguous?'review':'pass';
+  }
+  return {rows,report:redacted(rows)};
+}
+
+module.exports={trace,parseTable,checkKeys,validID,MAX_BYTES,MAX_ROWS};
+
+};
 function require(id){
   if (!cache[id]) {
     cache[id]={exports:{}};
@@ -2552,5 +3013,25 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Copyright (c) 2016-2020 The Zcash Core developers
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
 
 -->

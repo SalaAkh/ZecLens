@@ -119,3 +119,12 @@ test('CI exit codes',()=>{
     assert.equal(run.status,code);
   }
 });
+test('QR readback rejects a damaged interior module even when the outline is unchanged',()=>{
+  const image=pixels(example('expected'));
+  const center=Math.floor(image.width/2);
+  for (let y=center-3;y<=center+3;y++) for (let x=center-3;x<=center+3;x++) {
+    const offset=(y*image.width+x)*4;
+    for (let c=0;c<3;c++) image.data[offset+c]=255-image.data[offset+c];
+  }
+  assert.throws(()=>readPixels(image),/QR/);
+});

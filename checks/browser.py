@@ -40,6 +40,42 @@ def exercise(browser, width, locale):
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
 
     expect(el('html')).to_have_attribute('lang', locale[:2])
+    expect(el('#batchList .pathRow')).to_have_count(3)
+    expect(el('#batchList .changed.pathRow')).to_have_count(2)
+    expect(el('#traceDetail .diagnosis')).to_contain_text('KZ-42')
+    fits()
+    activate('.pathRow:nth-child(2)')
+    expect(el('#traceDetail .diagnosis')).to_contain_text('KZ-41')
+    activate('#reprint')
+    expect(el('#release.go')).to_be_visible()
+    expect(el('#batchList .pass')).to_have_count(3)
+    activate('#leakBatch')
+    expect(el('#batchList .changed.pathRow')).to_have_count(1)
+    expect(el('#traceDetail .diagnosis')).to_contain_text('email')
+    with page.expect_download() as download:
+        activate('#shareTrace')
+    payload = download.value.path().read_text()
+    assert all(word not in payload for word in ['KZ-', 'demo@example.org', '0.025', 'ztestsapling', 'zcash:'])
+    issue = json.loads(payload)['rows'][0]
+    assert issue['firstDifference'] == 'link' and 'EMAIL' in issue['flags']
+    activate('#reprint')
+    expect(el('#release.hold')).to_be_visible()
+    expect(el('#batchList .changed.pathRow')).to_have_count(1)
+    activate('#cleanBatch')
+    expect(el('#release.go')).to_be_visible()
+    activate('#bring')
+    expect(el('#bringDialog')).to_be_visible()
+    files = sorted((ROOT/'examples/trace/swap').glob('*'))
+    el('#batchFiles').set_input_files(files[1:])
+    expect(el('#traceStatus.mismatch')).to_be_visible()
+    expect(el('#traceBody')).to_be_hidden()
+    el('#batchFiles').set_input_files(files)
+    expect(el('.pathRow.changed')).to_have_count(2)
+    expect(el('#reprint')).to_be_hidden()
+    activate('#traceDetail summary')
+    expect(el('#traceDetail .traceFields')).to_contain_text('KZ-42')
+    fits()
+    activate('#auditTab')
     expect(el('#report .output')).to_have_count(2)
     expect(el('#report .danger')).to_have_text('0.125 ZEC')
     expect(el('#walletBox')).to_be_hidden()
@@ -52,6 +88,12 @@ def exercise(browser, width, locale):
     with page.expect_download() as download:
         activate('#export')
     report = json.loads(download.value.path().read_text())
+    assert 'payments' not in report and 'demo@example.org' not in json.dumps(report)
+    el('#fullExport').evaluate('e=>e.click()')
+    with page.expect_download() as full:
+        activate('#export')
+    assert 'demo@example.org' in full.value.path().read_text()
+    expect(el('#fullExport')).not_to_be_checked()
     assert 'EMAIL' in report['review']['findings']
     assert not report['review']['walletEligible']
     assert requests == [('GET', URL)], requests
@@ -129,6 +171,7 @@ def checkout(browser):
     page.route('**/*', mock)
     page.goto(URL)
     el = page.locator
+    el('#auditTab').evaluate('e => e.click()')
     expect(el('.output')).to_have_count(2)
     el('#brief').evaluate('e => e.click()')
     expect(el('#payment canvas')).to_be_visible()

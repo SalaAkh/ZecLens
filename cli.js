@@ -23,6 +23,17 @@ function saveQR(uri, file) {
 async function main() {
   const [command,...args] = process.argv.slice(2);
   const read = file=>fs.readFileSync(file==='-' ? 0 : file,'utf8').replace(/\r?\n$/,'');
+  if (command==='trace' && args.length===3) {
+    const {parseTable,trace,MAX_BYTES}=require('./src/trace');
+    const tables=args.map(file=>{
+      if (fs.statSync(file).size>MAX_BYTES) throw Error('TRACE_SIZE');
+      return parseTable(fs.readFileSync(file,'utf8'));
+    });
+    const {report}=await trace(...tables);
+    console.log(JSON.stringify(report,null,2));
+    if (report.blocked) process.exitCode=1;
+    return;
+  }
   if (command==='create' && [1,2].includes(args.length)) {
     const {uri} = await create(JSON.parse(read(args[0])));
     if (args[1]) saveQR(uri,args[1]);
@@ -44,7 +55,7 @@ async function main() {
     if (differences.length) process.exitCode=1;
     return;
   }
-  console.error('node cli.js create invoice.json [new.svg] | inspect request.txt | compare expected.txt observed.txt');
+  console.error('node cli.js create invoice.json [new.svg] | inspect request.txt | compare expected.txt observed.txt | trace invoices.tsv links.tsv scans.tsv');
   process.exitCode=2;
 }
 main().catch(error=>{
