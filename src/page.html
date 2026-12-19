@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SCRIPTHASH'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>ZecLens · Zcash payment inspector</title>
+<style>STYLES</style>
+</head>
+<body>
+<header><div class="shell bar">
+<div class="brand"><b><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg></b>ZecLens</div>
+<nav><button id="auditTab" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/><path d="m16 16-1.9-1.9"/></svg> <span data-i="inspect"></span></button>
+<button id="buildTab" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg> <span data-i="create"></span></button></nav>
+<div class="right"><span class="offline"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg> <span data-i="offline"></span></span><button id="lang"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg> <span>RU</span></button></div>
+</div></header>
+<main class="shell">
+<section id="audit">
+<div class="intro"><div><h1 data-i="title"></h1><p data-i="sub"></p></div>
+<button class="primary" id="scan"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg> <span data-i="scan"></span></button></div>
+<div class="grid">
+<div class="column">
+<div class="sample">
+<div class="row"><h2 data-i="lab"></h2><small>TESTNET</small></div>
+<div class="scenarios"><button id="match" data-i="normal"></button><button id="alter" data-i="tampered"></button><button id="leak" data-i="personal"></button></div>
+<div class="ticket"><div class="qrframe"><canvas id="sampleQR" aria-label="Testnet QR"></canvas></div>
+<div class="ticketInfo"><span data-i="order"></span><strong>0.025 ZEC</strong><p data-i="shop"></p><button id="saveSample"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg> <span data-i="save"></span></button></div></div>
+<p id="sampleHint"></p></div>
+<div class="panel input">
+<div class="row"><h2 data-i="own"></h2><button id="clear" class="text"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21"/><path d="m5.082 11.09 8.828 8.828"/></svg> <span data-i="clear"></span></button></div>
+<textarea class="mono" rows="3" maxlength="16384" id="uri" placeholder="zcash:…" aria-label="ZIP 321" spellcheck="false"></textarea>
+<div class="row toggle"><label for="useRef" data-i="compare"></label><input type="checkbox" id="useRef"></div>
+<div id="refArea" hidden><p id="reference"></p><button id="edit" class="text" data-i="edit"></button></div>
+<div class="actions"><button id="parse" class="primary"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg> <span data-i="run"></span></button>
+<button id="upload"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10l-3.1-3.1a2 2 0 0 0-2.814.014L6 21"/><path d="m14 19.5 3-3 3 3"/><path d="M17 22v-5.5"/><circle cx="9" cy="9" r="2"/></svg> <span data-i="upload"></span></button></div>
+<input type="file" id="file" accept="image/png,image/jpeg" hidden>
+</div></div>
+<div class="panel results" aria-live="polite">
+<div class="row"><h2 data-i="result"></h2><button id="export" class="text"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1"/><path d="M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1"/></svg> JSON</button></div>
+<div id="report"></div>
+<div id="walletBox" hidden><a id="wallet" class="primary"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg> <span data-i="wallet"></span></a><p class="hint" data-i="walletHint"></p></div>
+<button id="brief" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg> <span data-i="brief"></span><small>OVERPAY</small></button>
+</div></div></section>
+<section id="compose" hidden>
+<div class="intro"><div><h1 data-i="details"></h1><p data-i="createHint"></p></div></div>
+<div class="grid">
+<div class="panel">
+<div class="row"><h2 data-i="recipient"></h2><button class="text" id="example"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg> <span data-i="example"></span></button></div>
+<label for="address" data-i="addr"></label>
+<textarea id="address" class="mono" rows="3" spellcheck="false" maxlength="512" placeholder="u1… / zs1… / t1…"></textarea>
+<p id="status" class="hint"></p>
+<label for="amount" data-i="amount"></label>
+<div class="amount"><input id="amount" type="text" inputmode="decimal" maxlength="25" placeholder="0.00"><b>ZEC</b></div>
+<div class="row"><label for="memo" data-i="memo"></label><small id="bytes"></small></div>
+<input type="text" id="memo" maxlength="512" autocomplete="off" spellcheck="false">
+<p class="hint" data-i="memoHint"></p>
+<div id="buildError" role="alert" hidden></div>
+<div class="actions"><button class="primary" id="copy"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg> <span data-i="copy"></span></button>
+<button id="download"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg> <span data-i="save"></span></button></div></div>
+<div class="sample preview">
+<div class="row"><h2 data-i="preview"></h2><small id="network"></small></div>
+<div class="qrframe"><canvas id="qr" aria-label="ZIP 321 QR"></canvas><div id="empty"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg></div></div>
+<strong id="sum"></strong><p id="short" class="mono"></p>
+<button id="verify"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg> <span data-i="check"></span></button></div>
+</div></section>
+<footer><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="16" r="1"/><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg> <span data-i="foot"></span></span><small>ZIP 321 &nbsp; / &nbsp; v2.0</small></footer></main>
+<dialog id="cameraDialog">
+<div class="row"><h2 data-i="scan"></h2><button id="stopCamera" aria-label="Close">@X</button></div>
+<video id="video" muted autoplay playsinline></video><p class="hint" data-i="cameraHint"></p>
+</dialog>
+<dialog id="aiDialog">
+<div class="row"><h2 data-i="brief"></h2><button id="closeAI" aria-label="Close">@X</button></div>
+<p class="hint" data-i="aiHint"></p><code id="redacted"></code>
+<div id="payment"></div><p id="aiText" aria-live="polite"></p>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script>JAVASCRIPT</script>
+</body></html>
