@@ -4,7 +4,7 @@
 
 An offline ZIP 321 inspector for checkout developers. Generate a payment request, read the exported QR back, and compare the actual payments with the intended invoice. Use the same checks in CI.
 
-**Quick demo** — [Launch ZecLens](https://zeclens-kz.gladfloat4.chatgpt.site) or open index.html locally. Choose **Original**, then **Extra recipient**. The first payment stays at 0.025 ZEC. The second adds 0.1 ZEC to a transparent address. A syntactically valid link now asks for **0.125 ZEC**. The inspector shows both outputs, the changed total and the privacy implications. All three interactive examples use Testnet addresses from ZIP 321. Choose **Exposed email** to see a memo leak and preview the redacted input. No funds are required.
+**Quick demo** — Open the bundled `index.html` for this revision. The [hosted demo](https://zeclens-kz.gladfloat4.chatgpt.site) may run an earlier build. If your browser blocks local files, use `node service/start.js` with no merchant settings and visit http://127.0.0.1:8787. Choose **Original**, then **Extra recipient**. The first payment stays at 0.025 ZEC. The second adds 0.1 ZEC to a transparent address. A syntactically valid link now asks for **0.125 ZEC**. The inspector shows both outputs, the changed total and the privacy implications. All three interactive examples use Testnet addresses from ZIP 321. Choose **Exposed email** to see a memo leak and preview the redacted input. No funds are required.
 
 ## 1. Team
 
@@ -17,7 +17,7 @@ An offline ZIP 321 inspector for checkout developers. Generate a payment request
 A QR can scan perfectly while requesting more money than a shop intended. Checking only the first address or comparing strings can miss a second payment or flag an innocent reordering. ZecLens compares decoded fields by payment index. It identifies changed addresses, amounts, memos, labels, messages and added or removed payments. A reference should come from an independently trusted order system.
 
 - **Create** builds one ZEC request from an address, amount and optional memo. Save a PNG, copy a link, or read back the actual pixels.
-- **Inspect** accepts an existing link or a clean QR image. It shows full addresses, amounts, network, decoded text, warnings and a JSON report. Enable comparison for your own invoice. A local risk review flags possible contact information, external links, credential requests and visible metadata. The wallet link is limited to matching single-recipient Testnet requests without blocking risk flags. Select RU for Russian.
+- **Inspect** accepts an existing link or a clean QR image. It shows full addresses, amounts, network, decoded text, warnings and a JSON report. Enable comparison for your own invoice. A local risk review flags possible contact information, external links, credential requests and visible metadata. The wallet link is limited to matching single-recipient Testnet requests without blocking risk flags. The public café address is excluded from wallet links and merchant checkout. Select RU for Russian.
 - **CLI** provides reproducible checks for wallet and checkout developers. A mismatch and a parsing error have distinct exit codes.
 
 ## 3. Zcash integration
@@ -65,13 +65,32 @@ async function verify(orderURI, checkoutURI) {
 
 ### Optional paid AI brief
 
-This prototype offers checkout developers a short remediation plan and a suggested regression test in English or Russian. The free inspector runs independently. The published version shows the redacted input and a clearly labeled local checklist while merchant configuration is absent. The Overpay adapter and payment verification have been exercised with test doubles only.
+This prototype offers checkout developers a short remediation plan and a suggested regression test in English or Russian. The free inspector runs independently. The published version shows the redacted input and a clearly labeled local checklist while merchant configuration is absent. The public [Overpay inference listing](https://overpay.com/docs/services/inference) can be checked anonymously. Wallet confirmation, order creation and delivery have been tested with simulated responses. No real payment or paid generation is required for the demo.
+
+#### Verify without spending
+
+Run the commands below with no keys or wallet. Only `service/check.js` needs network access. It makes one anonymous GET request and checks the listing ID, USD authorization amount, model and prompt schema. It does not check a token, account balance or permission to place an order.
+
+```sh
+node service/check.js
+node examples/privacy.js
+node --test test/service.test.js
+node build.js
+node worker-build.js
+node checks/worker.mjs
+```
+
+On Node 24 behind an environment proxy, use `node --use-env-proxy --use-system-ca service/check.js`. To show the offline flow, choose **Exposed email → AI remediation brief**. The preview includes only the language, indicator names and changed fields. The exact email stays in the local report. The checklist is produced locally. For a short walkthrough see [Demo guide](DEMO.md).
+
+#### Optional merchant setup for a paid run
+
+The following steps involve a Testnet payment and real Overpay credits. Skip them for a local demo.
 
 1. With Node.js 22+ run `node service/setup.js` in an interactive terminal. Enter your own shielded-only Testnet address and a limited [Overpay developer key](https://overpay.com/account/api_keys) at the hidden prompt. The key stays in the server process. Keep the terminal running. The approval secret resets on restart.
 2. Open http://127.0.0.1:8787. Inspect a sample and open **AI remediation brief**. The checkout quotes 0.001 Testnet ZEC for one brief. This is a test price with no real revenue. The server spends actual Overpay credits only after approval and redemption. An inference order authorizes up to $0.25 and settles according to usage. The merchant should compare billed cost with a proposed fiat price before setting any production price.
 3. From a second Testnet wallet, use the service checkout QR and keep the generated ZL2 memo intact. Use a single-receiver Testnet address for the automated check. Never use the sample café invoice for this step. The payment memo binds a random nonce to the normalized language, warning and change codes. Keep the tab open to retain the nonce.
 4. The merchant must check the **received** amount, destination, confirmation and memo in their own wallet. Enter the memo from that confirmed transaction in the server terminal and type YES once for this payment. Return the generated receipt privately to the customer. A screenshot from a buyer is insufficient proof.
-5. The customer pastes the receipt and requests the brief. The server validates the HMAC, expiry, price, destination and exact summary before placing the order. The same reference becomes the Overpay idempotency key. Retry in the same tab with the same code on a timeout. A receipt lasts one hour. Overpay remembers idempotency keys for 24 hours. Manual repeat approval after that period could create another order. Keep a merchant ledger and issue one receipt per payment.
+5. The customer pastes the receipt and requests the brief. The server validates the HMAC, expiry, price, destination and exact summary before placing the order. The same reference becomes the Overpay idempotency key. The server allows up to 40 seconds for the provider and checks the paid status and order ID on every poll. Retry in the same tab with the same code on a timeout. A receipt lasts one hour. Overpay remembers idempotency keys for 24 hours. Manual repeat approval after that period could create another order. Keep a merchant ledger and issue one receipt per payment.
 6. For read-only wallet verification instead of manual confirmation, use `node service/confirm.js TXID` with a local [zecd](https://zecd.org) daemon. Set ZEC_TESTNET_ADDRESS, OVERPAY_TOKEN and the same randomly generated APPROVAL_SECRET (at least 32 characters) on both processes. Start the server with `node service/start.js`. For the confirmation process set ZECD_PORT and ZECD_AUTH (RPC username and password joined by a colon). The adapter calls only gettransaction on loopback and requires one matching recent, confirmed receive output with a text memo. Some wallets display a different encoding for the actual receiver. This adapter rejects such mismatches.
 
 **Hosted runtime** — Run `node build.js` then `node worker-build.js` to produce the ES module at dist/server/index.js. The same three merchant settings belong in the Worker's protected runtime configuration. Keep credentials out of source, shell history, screenshots and the browser. The CLI can issue receipts from the same configuration. Checkout stays disabled with incomplete configuration. The operator must provide a private channel to deliver receipts.
@@ -82,7 +101,7 @@ This prototype offers checkout developers a short remediation plan and a suggest
 
 ## 6. Testing
 
-Run `node --test` from the project root. The suite has 66 tests. It includes positive and negative ZIP 321 examples, exact arithmetic, Unicode, duplicate fields, address checksums, synthetic Unified structures, pixel round trips and CLI exit codes. The synthetic Unified vectors in `test/unified.json` use structural receiver bytes and an independent Python hashlib forward transform. They are test data only.
+Run `node --test` from the project root. The suite has 71 tests. It includes positive and negative ZIP 321 examples, exact arithmetic, Unicode, duplicate fields, address checksums, synthetic Unified structures, pixel round trips and CLI exit codes. The synthetic Unified vectors in `test/unified.json` use structural receiver bytes and an independent Python hashlib forward transform. They are test data only.
 
 | Check | Expected result |
 | --- | --- |
@@ -93,13 +112,25 @@ Run `node --test` from the project root. The suite has 66 tests. It includes pos
 | Paste examples/duplicate.txt | DUPLICATE rejection |
 | CLI comparison with expected, extra and duplicate respectively | Exit 0, 1 and 2 |
 
+### Browser regression checks
+
+The [GitHub Actions workflow](.github/workflows/ci.yml) runs the Node suite on Node 22 and 24, verifies the checked-in HTML against a clean build, exercises the generated Worker and runs Chromium on Node 24. It needs no merchant settings. To reproduce the optional browser checks, start `node service/start.js` without any merchant settings. In another terminal with Python 3.12 available, run the following.
+
+```sh
+python3 -m pip install playwright==1.62.0
+python3 -m playwright install chromium
+python3 checks/browser.py
+```
+
+Set `CHROMIUM_PATH` to use an installed Chromium executable. Tests use a separate headless browser, disable media access and restrict page requests to the local service or simulated API responses. The browser checks cover English and Russian, PNG export and import, JSON export, redaction, rejection of ambiguous amounts, wallet-link visibility, and a simulated checkout retry.
+
 ## 7. Project limitations
 
 - A match only means agreement with the supplied reference. A compromised reference, recipient ownership, wallet behavior, settlement and fees are outside the comparison. Verify the recipient independently. No live transfer was performed.
 - The inspector validates address encoding and structure. It does not validate curve points or key ownership. It supports Mainnet and Testnet, Sapling, standard transparent addresses and v0 Unified addresses with standard receiver types 0–3. Other formats, unknown extensions, custom assets, binary memos and control characters are rejected.
 - Local limits are 16 KiB per URI, 32 payments, 512 characters per address and 512 bytes per memo. Decimal formatting and query order are normalized. Reassigned indices and different address casing are reported conservatively.
 - Contact detection is heuristic and may miss sensitive data or flag benign text. A browser with BarcodeDetector can also scan photos and live frames. The local fallback for QR import targets clean, isolated, upright, byte-mode exports. Photos, rotated or damaged codes, multiple segments and other encodings may fail. Use the plain URI in these cases. Images are limited to 5 MiB and 4096 pixels per dimension.
-- Automated checks cover the shared library, QR pixel path and CLI. The browser workflow was exercised with a DOM harness. Full desktop and mobile browser rendering, physical camera access and wallet interoperability still need manual verification. The service tests use simulated wallet and Overpay responses.
+- Automated checks cover the shared library, QR pixel path and CLI. Headless Chromium was checked over loopback HTTP at widths of 320, 390 and 1280 pixels. Physical devices, camera input, wallet interoperability and direct file opening require separate verification. The service tests use simulated wallet and Overpay responses.
 
 ## Credits
 

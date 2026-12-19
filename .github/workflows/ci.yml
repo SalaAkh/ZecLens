@@ -1,0 +1,41 @@
+name: ZecLens checks
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: node --test
+      - name: Check standalone HTML and Worker
+        run: |
+          node build.js
+          git diff --exit-code -- index.html
+          node worker-build.js
+          node checks/worker.mjs
+      - uses: actions/setup-python@v5
+        if: matrix.node == 24
+        with:
+          python-version: '3.12'
+      - name: Check browser workflows without payment credentials
+        if: matrix.node == 24
+        run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+          node service/start.js &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8787/api/config
+          python checks/browser.py
