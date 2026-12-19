@@ -6,7 +6,7 @@ const {scanner,detector,nativeRead}=require('./camera');
 const {openBrief}=require('./checkout');
 let baseline, sample, verifiedURI='';
 const copy = require('./copy');
-const example = 'ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez';
+const {SAMPLE:example}=require('./merchant');
 const extra = 'tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU';
 const $ = id => document.getElementById(id);
 let language = /^ru/i.test(navigator.language) ? 1 : 0;
@@ -198,6 +198,7 @@ function download(name,url) {
 }
 function translate() {
   document.documentElement.lang=language?'ru':'en';
+  for (const id of ['closeAI','stopCamera']) $(id).setAttribute('aria-label',t('close'));
   $('lang').querySelector('span').textContent=language?'EN':'RU';
   for (const el of document.querySelectorAll('[data-i]')) el.textContent=t(el.dataset.i);
 }

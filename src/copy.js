@@ -1,11 +1,12 @@
 'use strict';
 module.exports = {
+  close:['Close','Закрыть'],
   title:['Check a Zcash payment','Проверка платежа Zcash'],
   sub:['Compare the amount and every recipient before opening your wallet.','Сверьте сумму и всех получателей до открытия кошелька.'],
   lab:['Try a sample QR','Примеры QR-кодов'],scan:['Scan QR','Сканировать QR'],
   normal:['Original','Оригинал'],tampered:['Extra recipient','Лишний адрес'],personal:['Exposed email','Виден email'],
   order:['Expected total','Сумма заказа'],shop:['Almaty Café · Order 42','Кафе Алматы · Заказ 42'],
-  sampleHint:['Choose a sample to read its QR pixels and compare with the café order.','Выберите пример. Сканер прочитает QR и сравнит его с заказом кафе.'],
+  sampleHint:['Select a QR to compare it with the café order. The sample address is for testing only.','Выберите QR для сверки с заказом кафе. Адрес примера предназначен только для тестов.'],
   own:['Check your own link','Своя ссылка'],compare:['Compare with draft','Сверить с черновиком'],edit:['Edit draft','Изменить черновик'],
   createHint:['Use an independently trusted invoice as your reference.','Используйте проверенные данные заказа для сравнения.'],
   recipient:['Payment details','Реквизиты'],observed:['QR or link total','Сумма в запросе'],

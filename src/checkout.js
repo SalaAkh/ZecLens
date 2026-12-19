@@ -1,6 +1,6 @@
 'use strict';
 const {pack,hex,reference}=require('./brief');
-const {create}=require('./request');
+const {merchantRequest}=require('./merchant');
 const {draw}=require('./qr');
 const $=id=>document.getElementById(id);
 let active=0;
@@ -37,8 +37,7 @@ async function openBrief(check,language,t,add) {
   if (order.text) {status.textContent=order.text;return;}
   try {
     const memo=await reference(data,order.nonce);
-    const {uri,report}=await create({...config,memo});
-    if (report.network!=='Testnet' || config.amount!=='0.001') throw Error();
+    const {uri}=await merchantRequest(config.address,config.amount,memo);
     if (generation!==active) return;
     add(box,'h3','0.001 ZEC · Testnet');
     add(box,'p',t('orderHint'),'hint');

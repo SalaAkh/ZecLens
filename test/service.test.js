@@ -7,23 +7,23 @@ const {pack,reference}=require('../src/brief');
 const {api,approve,configuration}=require('../service/api');
 const {receipt}=require('../service/confirm');
 const order=require('../examples/order.json');
-const env={ZEC_TESTNET_ADDRESS:order.address,OVERPAY_TOKEN:'fake',APPROVAL_SECRET:'a'.repeat(32),ZECD_PORT:'18232',ZECD_AUTH:'test'};
+const env={ZEC_TESTNET_ADDRESS:require('./unified.json').single,OVERPAY_TOKEN:'fake',APPROVAL_SECRET:'a'.repeat(32),ZECD_PORT:'18232',ZECD_AUTH:'test'};
 const data={language:'en',flags:['EMAIL'],changes:['memo']};
 const nonce='0'.repeat(32);
 const txid='1'.repeat(64);
 const request=values=>new Request('https://local.test/api/brief',{method:'POST',
   body:JSON.stringify({data,nonce,...values}),headers:{'Content-Type':'application/json'}});
-const mockOrder={id:'example',fulfillment_status:'delivered',delivered_content:JSON.stringify({description:'Test brief',error:false})};
+const mockOrder={id:'example',payment_status:'paid',fulfillment_status:'delivered',delivered_content:JSON.stringify({description:'Test brief',error:false})};
 const mockPaid={data:mockOrder,payment:{status:'fully_paid'}};
 async function run(args,provider,config=env) {
   const code=await approve(env,await reference(data,nonce));
   return api(request({code,...args}),config,provider);
 }
 test('Testnet handoff requires a matching reference',async()=>{
-  const {report}=await create(order);
+  const {report}=await create({...order,address:env.ZEC_TESTNET_ADDRESS});
   assert.equal(review(null,report).walletEligible,false);
   assert.equal(review(report,report).walletEligible,true);
-  const changed=await create({...order,amount:'2'});
+  const changed=await create({...order,address:env.ZEC_TESTNET_ADDRESS,amount:'2'});
   assert.equal(review(report,changed.report).walletEligible,false);
 });
 test('Mainnet cannot open the Testnet handoff',async()=>{
@@ -76,7 +76,7 @@ test('Overpay request contract, idempotent retries, no invoice data',async()=>{
 });
 test('polls a pending order and reads delivered_content',async()=>{
   const response=await run({},async(url,opts)=>opts.method==='POST'
-    ? Response.json({...mockPaid,data:{id:'123',fulfillment_status:'processing'}})
+    ? Response.json({...mockPaid,data:{id:'example',payment_status:'paid',fulfillment_status:'processing'}})
     : Response.json({data:mockOrder}));
   assert.equal((await response.json()).text,'Test brief');
 });
@@ -88,7 +88,7 @@ test('provider rejection cannot fabricate a result',async()=>{
 });
 test('read-only zecd transaction verification gates receipt',async()=>{
   const memoStr=await reference(data,nonce);
-  const item={category:'receive',amount:0.001,address:order.address,memoStr};
+  const item={category:'receive',amount:0.001,address:env.ZEC_TESTNET_ADDRESS,memoStr};
   const response={txid,confirmations:1,blocktime:Math.floor(Date.now()/1000),details:[item]};
   const rpc=override=>async(url,options)=>{
     assert.equal(JSON.parse(options.body).method,'gettransaction');
@@ -99,5 +99,65 @@ test('read-only zecd transaction verification gates receipt',async()=>{
   for (const changes of [{txid:''},{confirmations:0},{blocktime:0},{details:[item,item]},
     ...[{category:'send'},{amount:0.0001},{address:'other'},{memoStr:''}].map(x=>({details:[{...item,...x}]}))]) {
     await assert.rejects(receipt(env,txid,rpc(changes)));
+  }
+});
+
+test('demo addresses cannot enable wallet handoff or merchant checkout',async()=>{
+  for (const address of [order.address,order.address.toUpperCase()]) {
+    const {report}=await create({...order,address});
+    assert.equal(review(report,report).walletEligible,false);
+    assert.equal(await configuration({...env,ZEC_TESTNET_ADDRESS:address}),null);
+  }
+  for (const invalid of [{APPROVAL_SECRET:' '.repeat(40)},{OVERPAY_TOKEN:' '}]) {
+    assert.equal(await configuration({...env,...invalid}),null);
+  }
+});
+
+test('config only exposes the Testnet destination and price',async()=>{
+  const r=await api(new Request('https://local.test/api/config'),env);
+  assert.equal(r.headers.get('cache-control'),'no-store');
+  assert.deepEqual(await r.json(),{checkout:{address:env.ZEC_TESTNET_ADDRESS,amount:'0.001'}});
+});
+
+test('an already paid order can deliver on the final poll',async t=>{
+  t.mock.timers.enable({apis:['setTimeout']});
+  let count=0;
+  const pending={...mockOrder,fulfillment_status:'processing',delivered_content:null};
+  const result=run({},async(url,opts)=>{
+    if (opts.method==='POST') return Response.json({data:pending,payment:{status:'already_paid'}});
+    count++;
+    if (count<16) setImmediate(()=>t.mock.timers.tick(2000));
+    return Response.json({data:count===16?mockOrder:pending});
+  });
+  assert.equal((await result).status,200);
+  assert.equal(count,16);
+});
+
+test('reject a mismatched or unpaid poll, and invalid delivery content',async()=>{
+  for (const changes of [{id:'other'},{payment_status:'pending'},{delivered_content:'bad JSON'},
+    {delivered_content:JSON.stringify({description:'fail',error:true})}]) {
+    const response=await run({},async(url,opts)=>opts.method==='POST'
+      ? Response.json({...mockPaid,data:{...mockOrder,delivered_content:null}})
+      : Response.json({data:{...mockOrder,...changes}}));
+    assert.equal(response.status,502);
+    assert.deepEqual(await response.json(),{error:'RETRY_SAME_ORDER'});
+  }
+});
+
+test('public listing check is anonymous, read-only and rejects incompatible offers',async()=>{
+  const {checkListing}=require('../service/check');
+  const {LISTING,MODEL}=require('../service/api');
+  const props={model:{enum:[MODEL]},prompt:{type:'string'}};
+  const provider=changes=>async(url,opts)=>{
+    assert.equal(url,'https://overpay.com/api/v1/listings/'+LISTING);
+    assert.equal(opts.method,'GET');
+    assert.equal(opts.headers,undefined);
+    assert.equal(opts.body,undefined);
+    return Response.json({data:{id:LISTING,currency:'USD',price_cents:25,
+      buyer_note_schema:{properties:props},...changes}});
+  };
+  assert.equal((await checkListing(provider({}))).model,MODEL);
+  for (const changes of [{price_cents:26},{id:'other'},{buyer_note_schema:{}}]) {
+    await assert.rejects(checkListing(provider(changes)),/Review Overpay/);
   }
 });

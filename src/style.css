@@ -103,7 +103,8 @@ dialog::backdrop{background:#092e30aa;backdrop-filter:blur(4px)}
 dialog .row button{padding:0 10px;min-height:36px}
 code{display:block;margin:16px 0;padding:12px;background:#edf4f1;border-radius:10px}
 video{width:100%;aspect-ratio:1;object-fit:cover;margin-top:16px;border-radius:14px;background:#143130}
-#payment canvas{width:210px;margin:auto}
+#payment code{white-space:pre-wrap}
+#payment canvas{width:min(210px,100%);margin:auto}
 #payment button,#payment a{width:100%;margin-top:12px}
 #aiText{line-height:1.55;margin-top:14px;white-space:pre-wrap}
 @media(max-width:880px){

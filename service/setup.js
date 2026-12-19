@@ -13,7 +13,7 @@ async function setup() {
   if (!process.stdin.isTTY) throw Error('Please start setup from a terminal.');
   const address=await ask('Merchant Testnet address (utest1 or ztestsapling1) > ');
   const config={ZEC_TESTNET_ADDRESS:address,OVERPAY_TOKEN:'pending',APPROVAL_SECRET:'x'.repeat(32)};
-  if (address===require('../examples/order.json').address || !await require('./api').configuration(config)) {
+  if (!await require('./api').configuration(config)) {
     throw Error('Use your own shielded-only Testnet address, not the public example.');
   }
   const key=await ask('Overpay developer key (hidden) > ',true);

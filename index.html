@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JuoRW+Z+Z8GxSL7BvetptcEQyXYlP1Po+Xo+q0dLjag='; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ut44UgSLLi2EOer2wOBxoQAIZ7aVGPYkbkfrhVt5mo4='; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>ZecLens · Zcash payment inspector</title>
 <style>*{box-sizing:border-box}
@@ -111,7 +111,8 @@ dialog::backdrop{background:#092e30aa;backdrop-filter:blur(4px)}
 dialog .row button{padding:0 10px;min-height:36px}
 code{display:block;margin:16px 0;padding:12px;background:#edf4f1;border-radius:10px}
 video{width:100%;aspect-ratio:1;object-fit:cover;margin-top:16px;border-radius:14px;background:#143130}
-#payment canvas{width:210px;margin:auto}
+#payment code{white-space:pre-wrap}
+#payment canvas{width:min(210px,100%);margin:auto}
 #payment button,#payment a{width:100%;margin-top:12px}
 #aiText{line-height:1.55;margin-top:14px;white-space:pre-wrap}
 @media(max-width:880px){
@@ -161,7 +162,7 @@ textarea{font-size:16px}
 <div class="scenarios"><button id="match" data-i="normal"></button><button id="alter" data-i="tampered"></button><button id="leak" data-i="personal"></button></div>
 <div class="ticket"><div class="qrframe"><canvas id="sampleQR" aria-label="Testnet QR"></canvas></div>
 <div class="ticketInfo"><span data-i="order"></span><strong>0.025 ZEC</strong><p data-i="shop"></p><button id="saveSample"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg> <span data-i="save"></span></button></div></div>
-<p id="sampleHint"></p></div>
+<p id="sampleHint" data-i="sampleHint"></p></div>
 <div class="panel input">
 <div class="row"><h2 data-i="own"></h2><button id="clear" class="text"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21"/><path d="m5.082 11.09 8.828 8.828"/></svg> <span data-i="clear"></span></button></div>
 <textarea class="mono" rows="3" maxlength="16384" id="uri" placeholder="zcash:…" aria-label="ZIP 321" spellcheck="false"></textarea>
@@ -169,6 +170,7 @@ textarea{font-size:16px}
 <div id="refArea" hidden><p id="reference"></p><button id="edit" class="text" data-i="edit"></button></div>
 <div class="actions"><button id="parse" class="primary"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg> <span data-i="run"></span></button>
 <button id="upload"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10l-3.1-3.1a2 2 0 0 0-2.814.014L6 21"/><path d="m14 19.5 3-3 3 3"/><path d="M17 22v-5.5"/><circle cx="9" cy="9" r="2"/></svg> <span data-i="upload"></span></button></div>
+<p class="hint" data-i="fileHint"></p>
 <input type="file" id="file" accept="image/png,image/jpeg" hidden>
 </div></div>
 <div class="panel results" aria-live="polite">
@@ -201,11 +203,11 @@ textarea{font-size:16px}
 </div></section>
 <footer><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="16" r="1"/><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg> <span data-i="foot"></span></span><small>ZIP 321 &nbsp; / &nbsp; v2.0</small></footer></main>
 <dialog id="cameraDialog">
-<div class="row"><h2 data-i="scan"></h2><button id="stopCamera" aria-label="Close">@X</button></div>
+<div class="row"><h2 data-i="scan"></h2><button id="stopCamera" aria-label="Close">×</button></div>
 <video id="video" muted autoplay playsinline></video><p class="hint" data-i="cameraHint"></p>
 </dialog>
 <dialog id="aiDialog">
-<div class="row"><h2 data-i="brief"></h2><button id="closeAI" aria-label="Close">@X</button></div>
+<div class="row"><h2 data-i="brief"></h2><button id="closeAI" aria-label="Close">×</button></div>
 <p class="hint" data-i="aiHint"></p><code id="redacted"></code>
 <div id="payment"></div><p id="aiText" aria-live="polite"></p>
 </dialog>
@@ -1638,7 +1640,7 @@ const {scanner,detector,nativeRead}=require('src/camera');
 const {openBrief}=require('src/checkout');
 let baseline, sample, verifiedURI='';
 const copy = require('src/copy');
-const example = 'ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez';
+const {SAMPLE:example}=require('src/merchant');
 const extra = 'tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU';
 const $ = id => document.getElementById(id);
 let language = /^ru/i.test(navigator.language) ? 1 : 0;
@@ -1830,6 +1832,7 @@ function download(name,url) {
 }
 function translate() {
   document.documentElement.lang=language?'ru':'en';
+  for (const id of ['closeAI','stopCamera']) $(id).setAttribute('aria-label',t('close'));
   $('lang').querySelector('span').textContent=language?'EN':'RU';
   for (const el of document.querySelectorAll('[data-i]')) el.textContent=t(el.dataset.i);
 }
@@ -2002,7 +2005,7 @@ module.exports={scanner,detector,nativeRead};
 modules['src/checkout']=function(module, require){
 'use strict';
 const {pack,hex,reference}=require('src/brief');
-const {create}=require('src/request');
+const {merchantRequest}=require('src/merchant');
 const {draw}=require('src/qr');
 const $=id=>document.getElementById(id);
 let active=0;
@@ -2039,8 +2042,7 @@ async function openBrief(check,language,t,add) {
   if (order.text) {status.textContent=order.text;return;}
   try {
     const memo=await reference(data,order.nonce);
-    const {uri,report}=await create({...config,memo});
-    if (report.network!=='Testnet' || config.amount!=='0.001') throw Error();
+    const {uri}=await merchantRequest(config.address,config.amount,memo);
     if (generation!==active) return;
     add(box,'h3','0.001 ZEC · Testnet');
     add(box,'p',t('orderHint'),'hint');
@@ -2083,12 +2085,13 @@ module.exports={openBrief};
 modules['src/copy']=function(module, require){
 'use strict';
 module.exports = {
+  close:['Close','Закрыть'],
   title:['Check a Zcash payment','Проверка платежа Zcash'],
   sub:['Compare the amount and every recipient before opening your wallet.','Сверьте сумму и всех получателей до открытия кошелька.'],
   lab:['Try a sample QR','Примеры QR-кодов'],scan:['Scan QR','Сканировать QR'],
   normal:['Original','Оригинал'],tampered:['Extra recipient','Лишний адрес'],personal:['Exposed email','Виден email'],
   order:['Expected total','Сумма заказа'],shop:['Almaty Café · Order 42','Кафе Алматы · Заказ 42'],
-  sampleHint:['Choose a sample to read its QR pixels and compare with the café order.','Выберите пример. Сканер прочитает QR и сравнит его с заказом кафе.'],
+  sampleHint:['Select a QR to compare it with the café order. The sample address is for testing only.','Выберите QR для сверки с заказом кафе. Адрес примера предназначен только для тестов.'],
   own:['Check your own link','Своя ссылка'],compare:['Compare with draft','Сверить с черновиком'],edit:['Edit draft','Изменить черновик'],
   createHint:['Use an independently trusted invoice as your reference.','Используйте проверенные данные заказа для сравнения.'],
   recipient:['Payment details','Реквизиты'],observed:['QR or link total','Сумма в запросе'],
@@ -2165,6 +2168,23 @@ module.exports = {
   bytes:['bytes','байт'],checkDone:['QR read from pixels','QR прочитан с изображения'],
   checked:['Checksum verified','Контрольная сумма верна'],wait:['Checking…','Проверка…']
 };
+
+};
+modules['src/merchant']=function(module, require){
+'use strict';
+const {create}=require('src/request');
+
+const SAMPLE='ztestsapling10yy2ex5dcqkclhc7z7yrnjq2z6feyjad56ptwlfgmy77dmaqqrl9gyhprdx59qgmsnyfska2kez';
+const PRICE='0.001';
+
+// Check the same constraints on both sides before displaying a payment QR.
+async function merchantRequest(address,amount,memo) {
+  if (typeof address!=='string' || address.toLowerCase()===SAMPLE || amount!==PRICE) throw Error('CONFIG');
+  const order=await create({address,amount,memo});
+  if (order.report.network!=='Testnet' || order.report.warnings.includes('FALLBACK')) throw Error('CONFIG');
+  return order;
+}
+module.exports={merchantRequest,SAMPLE,PRICE};
 
 };
 modules['src/qr']=function(module, require){
@@ -2416,6 +2436,7 @@ module.exports = {create, inspect, compare};
 };
 modules['src/review']=function(module, require){
 'use strict';
+const {SAMPLE}=require('src/merchant');
 const {compare} = require('src/request');
 
 function indicators(payment) {
@@ -2448,7 +2469,7 @@ function review(expected, actual) {
     observedTotal:actual.total,
     walletEligible:verdict==='match' && actual.network==='Testnet' &&
       actual.payments.length===1 && actual.payments[0].type!=='Transparent' &&
-      actual.total!==null && actual.total!=='0'
+      actual.payments[0].address.toLowerCase()!==SAMPLE && actual.total!==null && actual.total!=='0'
   };
 }
 module.exports = {review};

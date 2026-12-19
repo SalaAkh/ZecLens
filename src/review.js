@@ -1,4 +1,5 @@
 'use strict';
+const {SAMPLE}=require('./merchant');
 const {compare} = require('./request');
 
 function indicators(payment) {
@@ -31,7 +32,7 @@ function review(expected, actual) {
     observedTotal:actual.total,
     walletEligible:verdict==='match' && actual.network==='Testnet' &&
       actual.payments.length===1 && actual.payments[0].type!=='Transparent' &&
-      actual.total!==null && actual.total!=='0'
+      actual.payments[0].address.toLowerCase()!==SAMPLE && actual.total!==null && actual.total!=='0'
   };
 }
 module.exports = {review};
