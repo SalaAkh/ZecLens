@@ -1,25 +1,34 @@
-# ZecLens demo for Zcash Build Weekend Kazakhstan
+# Reproduce the ZecLens demo
 
-**Pitch** — A QR can scan successfully and still ask for five times the intended payment. ZecLens reads the pixels and compares each ZIP 321 output with a trusted invoice. Checkout developers can run the same comparison before shipping a change.
+[Watch the captioned walkthrough](docs/ZecLens-demo.mp4). The examples describe Testnet payment requests. No transactions were sent. No external AI service is needed.
 
-Use the bundled HTML or run `node service/start.js` from a clean terminal with no merchant settings. On the local server, `GET /api/config` should return `{"checkout":null}`. No wallet, keys, camera or funding are needed.
+## One minute in the browser
 
-| Time | Action | What to point out |
+Run `node service/start.js` without merchant settings, open http://127.0.0.1:8787 and leave **Trace** selected. The standalone HTML includes the same three samples. To test file import, click **Import batch** and select all five files in one of the folders below.
+
+| Folder under examples/trace | What changes | Expected result |
 | --- | --- | --- |
-| 0–15 s | Choose **Original** | One Testnet recipient matches the café order for 0.025 ZEC. |
-| 15–35 s | Choose **Extra recipient** | Output #0 stays the same. The extra transparent output adds 0.1 ZEC and raises the total to 0.125 ZEC. |
-| 35–50 s | Choose **Exposed email** and open **AI remediation brief** | The local report identifies the email. The preview contains EMAIL, PUBLIC_MEMO and a memo change. No invoice text is sent to Overpay. |
-| 50–65 s | Close the preview. Choose **Create → Read back this QR** | The checker decodes the rendered QR and compares the result with the draft. |
-| 65–90 s | Run the comparisons below | The same rules can reject a changed checkout in CI. |
+| swap | Two QR images have traded places | Rows 1 and 2 point to each other. Both links match their own invoices. |
+| leak | The link for KZ-41 includes an email in its memo | Row 1 changes at the link stage. Its QR accurately encodes the incorrect link. |
+| clean | Query parameters are reversed and amounts have more decimal places | All three orders pass. |
+
+Open **Payment fields** on KZ-41 to compare the actual decoded text. To repeat the repair experiment, choose a built-in sample and press **Rebuild sample QRs from links**. The swap disappears, but the email stays in the faulty link. This experiment never changes imported files.
+
+## Independent scan
+
+Run the following from the project root in a Python 3.12 environment with Node 22+ on PATH.
 
 ```sh
-node cli.js compare examples/expected.txt examples/expected.txt
-node cli.js compare examples/expected.txt examples/extra.txt
-node cli.js compare examples/expected.txt examples/duplicate.txt
+python3 -m pip install Pillow==13.0.0 zxing-cpp==3.2.2
+python3 checks/verify_trace.py
 ```
 
-Expected exit codes are 0 for a match, 1 for the added recipient and 2 for an ambiguous duplicate. Run the commands individually in a shell that exits on errors.
+The check decodes nine PNG files with ZXing-C++ and invokes the real Node CLI. The test passes when the two intentionally faulty batches return exit 1, the clean batch returns 0 and all expected first differences and cross-order matches are present.
 
-**Overpay status** — The optional service sells a remediation brief for 0.001 Testnet ZEC. A merchant confirms a received payment and issues a one-hour receipt. Only redemption of a valid receipt can initiate a paid inference order. The merchant would authorize up to USD 0.25 from their Overpay credits. The public listing was verified. Order creation, polling and wallet confirmation used simulated responses. The local checklist is a preview.
+## Additional checks
 
-**Scope** — A match does not prove ownership of an address, payment settlement or safety. Always source the reference independently. Use the included fixtures for the presentation and keep real invoices, personal data and credentials out of shared reports.
+- **Inspect → Extra recipient** shows the invoice at 0.025 ZEC and the two-output QR at 0.125 ZEC.
+- **Create → Read back this QR** compares freshly rendered pixels with a draft. This is a round trip. It provides no independent assurance of the draft's origin.
+- **Inspect → Exposed email → AI remediation brief** shows the summary allowed for an optional external request. In an unconfigured installation the checklist is local. The paid path has been simulated only.
+
+The video shows actual application states with edited timing, highlights, English captions and synthetic narration. The JSON excerpt is from the downloaded report and the terminal excerpt is captured from the verification script. The demo uses synthetic order identifiers, a reserved example email domain and public Testnet addresses.

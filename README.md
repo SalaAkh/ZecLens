@@ -1,21 +1,35 @@
-# ZecLens
+# ZecLens · Trace a Zcash checkout
 
-**Zcash Build Weekend Kazakhstan · Developer Tools & Infrastructure**
+**Zcash Build Weekend Kazakhstan · Category VI · Developer Tools & Infrastructure**
 
-An offline ZIP 321 inspector for checkout developers. Generate a payment request, read the exported QR back, and compare the actual payments with the intended invoice. Use the same checks in CI.
+Three invoices pay the same address **0.025 ZEC** each. Two QR images were swapped. The amounts and recipients still match, but the shielded memos now point to the wrong orders. A merchant who reconciles by memo could credit the wrong customer.
 
-**Quick demo** — Open the bundled `index.html` for this revision. The [hosted demo](https://zeclens-kz.gladfloat4.chatgpt.site) may run an earlier build. If your browser blocks local files, use `node service/start.js` with no merchant settings and visit http://127.0.0.1:8787. Choose **Original**, then **Extra recipient**. The first payment stays at 0.025 ZEC. The second adds 0.1 ZEC to a transparent address. A syntactically valid link now asks for **0.125 ZEC**. The inspector shows both outputs, the changed total and the privacy implications. All three interactive examples use Testnet addresses from ZIP 321. Choose **Exposed email** to see a memo leak and preview the redacted input. No funds are required.
+ZecLens checks the invoice, the checkout link and the final QR for each order. It identifies the first discrepancy, shows which other invoice matches the scan, and produces a redacted report for CI.
+
+[Watch the 1:45 demo](docs/ZecLens-demo.mp4) · [Reproduce the experiment](DEMO.md) · [Input format and evidence](docs/TRACE.md)
+
+**Try it in under a minute.** Download the repository and open `index.html`, or run `node service/start.js` with no merchant settings and visit http://127.0.0.1:8787. No wallet, account or payment is needed.
+
+1. Select **Swapped QRs**. Open KZ-41 and KZ-42. Each QR carries the other invoice's memo. Two orders are held.
+2. Click **Rebuild sample QRs from links**. All three pass after fresh QR pixels are generated and read back.
+3. Choose **Exposed email**. Rebuild again. One order stays blocked because the email was in the checkout link before rendering.
+4. Download **Redacted JSON**. The report identifies a memo change and an email indicator without including the email or order IDs.
+
+![Testnet batch with two swapped checkout codes](docs/trace.png)
 
 ## 1. Team
 
 **Salamat** — solo entrant, project owner and presenter.
 
-**Development disclosure** — Salamat selected the event, provided the requirements and commissioned the implementation. OpenAI Codex generated the application, CLI, tests and documentation, ran automated checks and produced an edited demonstration with synthetic narration from CLI output. The project was assembled during the weekend. The QR encoder, icons, specifications and reference examples are pre-existing work credited below.
+**Development disclosure** — Salamat chose the event, supplied the project and requirements, and directed the review of other submissions. The starting ZecLens v2 archive already contained the inspector, composer, CLI, tests and optional service. During Build Weekend we added batch tracing, independent QR fixtures, release checks, privacy defaults and the walkthrough. The supplied archive describes the initial implementation as weekend work. Pre-existing libraries, public vectors and specifications are credited below.
+
+OpenAI Codex generated substantial portions of the code, tests and documentation, ran the checks and edited the demo from headless browser captures and CLI output. The voice is synthesized with Piper (en_US-ljspeech-medium). The original project code has no general redistribution license declared. Third-party components retain their own licenses.
 
 ## 2. Project description
 
 A QR can scan perfectly while requesting more money than a shop intended. Checking only the first address or comparing strings can miss a second payment or flag an innocent reordering. ZecLens compares decoded fields by payment index. It identifies changed addresses, amounts, memos, labels, messages and added or removed payments. A reference should come from an independently trusted order system.
 
+- **Trace** joins two independent TSV exports and 1–32 PNGs by order ID. The CLI takes a third table of scans. The release check holds changed orders, risky requests and indistinguishable invoices. Rebuilding is limited to samples.
 - **Create** builds one ZEC request from an address, amount and optional memo. Save a PNG, copy a link, or read back the actual pixels.
 - **Inspect** accepts an existing link or a clean QR image. It shows full addresses, amounts, network, decoded text, warnings and a JSON report. Enable comparison for your own invoice. A local risk review flags possible contact information, external links, credential requests and visible metadata. The wallet link is limited to matching single-recipient Testnet requests without blocking risk flags. The public café address is excluded from wallet links and merchant checkout. Select RU for Russian.
 - **CLI** provides reproducible checks for wallet and checkout developers. A mismatch and a parsing error have distinct exit codes.
@@ -26,13 +40,33 @@ A QR can scan perfectly while requesting more money than a shop intended. Checki
 - Transparent P2PKH/P2SH addresses use Base58Check with double SHA-256 through Web Crypto. Sapling uses Bech32. Unified v0 uses Bech32m, [ZIP 316](https://zips.z.cash/zip-0316) inverse F4Jumble, HRP padding and ordered receiver parsing. The local unkeyed BLAKE2b implementation is scoped to public address decoding. The inspector shows available receivers, including transparent fallback.
 - QR export uses byte mode, error correction M and a four-module quiet zone. The reader samples an upright grid, removes masking, deinterleaves blocks and checks the reconstructed matrix against the input.
 
-**Data boundary** — Processing happens in memory on the user's device. The standalone file uses no remote scripts, telemetry, network requests or app storage. The URI and QR reveal the address, amount and memo to anyone who obtains them. JSON reports, clipboard history, terminal history and saved files can expose these values. Use only public payment addresses. The tool has no signing or spending functionality.
+**Data boundary** — Processing happens in memory on the user's device. The standalone file uses no remote scripts, telemetry, network requests or app storage. The URI and QR reveal the address, amount and memo to anyone who obtains them. Trace reports omit IDs, amounts, addresses and text. Inspect omits those by default and offers an explicit one-time full export. Row numbers, field types, payment indices, matching rows and warning flags can still reveal structure. Full exports, CLI inspection output, the raw scan table, clipboard history and saved files can expose payment data. Use only public payment addresses. The tool has no signing or spending functionality.
 
 ## 4. Installation
 
-Download and extract the archive. Open the bundled `index.html` in a current browser with Web Crypto and BigInt. For the CLI, install Node.js 22 or newer. Tested with Node.js 24. No npm install, account, wallet, server or API key is required. The distributed HTML is generated by `node build.js` from `src/` and `vendor/`.
+Download and extract the archive. Open the bundled `index.html` in a current browser with Web Crypto and BigInt. For the CLI, install Node.js 22 or newer. Tested with Node.js 24. No npm install, account, wallet, server or API key is required. The distributed HTML is generated by `node build.js` from `src/`, the fixed `examples/trace/` samples and `vendor/`.
 
 ## 5. Running the project
+
+### Release check
+
+The Node-only example uses recorded ZXing-C++ scans. Run the two commands separately. The clean batch exits 0. The swapped images intentionally exit 1.
+
+```sh
+node cli.js trace examples/trace/clean/invoices.tsv examples/trace/clean/links.tsv examples/decoded/clean.tsv
+node cli.js trace examples/trace/swap/invoices.tsv examples/trace/swap/links.tsv examples/decoded/swap.tsv
+```
+
+For the complete nine-PNG verification, use Python 3.12 with the optional reader dependencies.
+
+```sh
+python3 -m pip install Pillow==13.0.0 zxing-cpp==3.2.2
+python3 checks/verify_trace.py
+```
+
+Expected CLI exits are **1, 1, 0** for swap, leak and clean. The verification script checks those outcomes and exits 0. See [Trace](docs/TRACE.md) for integrating real exports, privacy controls and exit 2 on invalid input.
+
+### Individual requests
 
 Run from the repository root. SVG export creates a new file and refuses to overwrite an existing one.
 
@@ -44,7 +78,7 @@ node cli.js compare examples/expected.txt examples/extra.txt
 node cli.js inspect examples/duplicate.txt
 ```
 
-Use a JSON object with string fields `address`, `amount` and optional `memo` for creation. Inspect and compare accept UTF-8 text files containing one URI. Use `-` for stdin. The CLI generates SVG. The browser imports PNG/JPEG. To reproduce the independent scan in the video, render the SVG at native size and decode it using a separate QR reader such as ZBar. With ImageMagick 7 and zbar-tools installed, run the following.
+Use a JSON object with string fields `address`, `amount` and optional `memo` for creation. Inspect and compare accept UTF-8 text files containing one URI. Use `-` for stdin. The CLI generates SVG. The browser imports PNG/JPEG. For another independent check, render the SVG at native size and decode it using a separate QR reader such as ZBar. With ImageMagick 7 and zbar-tools installed, run the following.
 
 ```sh
 magick order.svg order.png
@@ -65,7 +99,7 @@ async function verify(orderURI, checkoutURI) {
 
 ### Optional paid AI brief
 
-This prototype offers checkout developers a short remediation plan and a suggested regression test in English or Russian. The free inspector runs independently. The published version shows the redacted input and a clearly labeled local checklist while merchant configuration is absent. The public [Overpay inference listing](https://overpay.com/docs/services/inference) can be checked anonymously. Wallet confirmation, order creation and delivery have been tested with simulated responses. No real payment or paid generation is required for the demo.
+This prototype offers checkout developers a short remediation plan and a suggested regression test in English or Russian. The free inspector runs independently. The default version shows the redacted input and a clearly labeled local checklist while merchant configuration is absent. The public [Overpay inference listing](https://overpay.com/docs/services/inference) can be checked anonymously. Wallet confirmation, order creation and delivery have been tested with simulated responses. No real payment or paid generation is required for the demo.
 
 #### Verify without spending
 
@@ -80,7 +114,7 @@ node worker-build.js
 node checks/worker.mjs
 ```
 
-On Node 24 behind an environment proxy, use `node --use-env-proxy --use-system-ca service/check.js`. To show the offline flow, choose **Exposed email → AI remediation brief**. The preview includes only the language, indicator names and changed fields. The exact email stays in the local report. The checklist is produced locally. For a short walkthrough see [Demo guide](DEMO.md).
+On Node 24 behind an environment proxy, use `node --use-env-proxy --use-system-ca service/check.js`. To show the offline flow, choose **Inspect → Exposed email → AI remediation brief**. The preview includes only the language, indicator names and changed fields. The exact email stays in the local report. The checklist is produced locally. For a short walkthrough see [Demo guide](DEMO.md).
 
 #### Optional merchant setup for a paid run
 
@@ -101,10 +135,11 @@ The following steps involve a Testnet payment and real Overpay credits. Skip the
 
 ## 6. Testing
 
-Run `node --test` from the project root. The suite has 71 tests. It includes positive and negative ZIP 321 examples, exact arithmetic, Unicode, duplicate fields, address checksums, synthetic Unified structures, pixel round trips and CLI exit codes. The synthetic Unified vectors in `test/unified.json` use structural receiver bytes and an independent Python hashlib forward transform. They are test data only.
+Run `node --test` from the project root. The suite has 88 tests. It includes positive and negative ZIP 321 examples, exact arithmetic, Unicode, duplicate fields, address checksums, synthetic Unified structures, pixel round trips and CLI exit codes. The suite also checks all 60 entries in a pinned public Unified Address vector set. Of those, 45 have supported receivers and 15 exercise the deliberate rejection of unknown types. The synthetic Unified vectors in `test/unified.json` use structural receiver bytes and an independent Python hashlib forward transform. They are test data only.
 
 | Check | Expected result |
 | --- | --- |
+| Trace → Import batch → select all files from examples/trace/swap | Two held rows with reciprocal QR matches |
 | Create → Read back this QR | Match, one Sapling recipient, Testnet, 0.025 ZEC, readable memo |
 | Save QR → Inspect → Open QR | Same decoded request |
 | Extra recipient | Added output #1, transparent warning, total 0.125 ZEC |
@@ -122,7 +157,7 @@ python3 -m playwright install chromium
 python3 checks/browser.py
 ```
 
-Set `CHROMIUM_PATH` to use an installed Chromium executable. Tests use a separate headless browser, disable media access and restrict page requests to the local service or simulated API responses. The browser checks cover English and Russian, PNG export and import, JSON export, redaction, rejection of ambiguous amounts, wallet-link visibility, and a simulated checkout retry.
+Set `CHROMIUM_PATH` to use an installed Chromium executable. Tests use a separate headless browser, disable media access and restrict page requests to the local service or simulated API responses. The browser checks cover English and Russian, all three batches, failed and successful file imports, rebuilt QR pixels, PNG export and import, JSON export, redaction, rejection of ambiguous amounts, wallet-link visibility, and a simulated checkout retry.
 
 ## 7. Project limitations
 
@@ -133,5 +168,8 @@ Set `CHROMIUM_PATH` to use an installed Chromium executable. Tests use a separat
 - Automated checks cover the shared library, QR pixel path and CLI. Headless Chromium was checked over loopback HTTP at widths of 320, 390 and 1280 pixels. Physical devices, camera input, wallet interoperability and direct file opening require separate verification. The service tests use simulated wallet and Overpay responses.
 
 ## Credits
+
+The [ZIP 321](https://zips.z.cash/zip-0321) sample addresses and examples are from Kris Nuttycombe and Daira-Emma Hopwood ([MIT](vendor/Zcash-ZIPs-LICENSE.txt)). The public [Zcash test vectors](https://github.com/zcash/zcash-test-vectors/blob/6a879331667069e13b206aef42d8713fc9011ecf/test-vectors/json/unified_address.json) are used under [MIT](vendor/Zcash-vectors-LICENSE.txt). Independent QR fixtures were generated with [Segno](https://segno.readthedocs.io/). Verification uses [ZXing-C++](https://github.com/zxing-cpp/zxing-cpp) and [Pillow](https://python-pillow.org/). These Python tools are optional and do not run in the browser.
+
 
 QR Code for JavaScript by Kazuhiko Arase, via qrcode-terminal (MIT, distribution notices in [vendor/NOTICE.txt](vendor/NOTICE.txt) and [vendor/QRCode-LICENSE.txt](vendor/QRCode-LICENSE.txt)). Lucide icons are embedded in the HTML template under [their license](vendor/Lucide-LICENSE.txt). Source specifications include ZIP 321, ZIP 316 and [RFC 7693](https://www.rfc-editor.org/rfc/rfc7693).
