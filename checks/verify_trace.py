@@ -37,3 +37,16 @@ for name, expected, stages in [
     print(f'{name.upper():7}   {expected} held   exit {result.returncode}   first difference: '
           + ' / '.join(s or 'OK' for s in stages))
 print('\nPASS    All 3 scenarios produced the expected decisions.')
+
+evidence = ROOT/'evidence'
+if scan(evidence/'png') != (evidence/'scans.tsv').read_bytes():
+    raise ValueError('The 32 independent scans do not match the saved replay input')
+directory = evidence/'import-swap'
+with tempfile.TemporaryDirectory() as tmp:
+    scans = Path(tmp)/'swapped.tsv'
+    scans.write_bytes(scan(directory))
+    result = subprocess.run(['node', ROOT/'cli.js', 'trace', directory/'invoices.tsv',
+                             directory/'links.tsv', scans], capture_output=True, text=True)
+if result.returncode != 1 or json.loads(result.stdout) != json.loads((evidence/'import-result.json').read_text()):
+    raise ValueError('The swapped 32-order export differs from the recorded browser report')
+print('PASS    32 control PNGs decoded. Swapped PNGs reproduce the two held orders.')

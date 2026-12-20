@@ -75,6 +75,20 @@ def exercise(browser, width, locale):
     activate('#traceDetail summary')
     expect(el('#traceDetail .traceFields')).to_contain_text('KZ-42')
     fits()
+    # A real PNG import is separate from the in-memory replay checks.
+    activate('#bring')
+    el('#batchFiles').set_input_files(sorted((ROOT/'evidence/import-swap').glob('*')))
+    expect(el('.pathRow')).to_have_count(32, timeout=15000)
+    expect(el('.pathRow.pass')).to_have_count(30)
+    expect(el('.pathRow.changed')).to_have_count(2)
+    expect(el('#traceDetail .diagnosis')).to_contain_text('p4132')
+    activate('.pathRow:last-child')
+    expect(el('#traceDetail .diagnosis')).to_contain_text('p4101')
+    with page.expect_download() as batch_export:
+        activate('#shareTrace')
+    batch = json.loads(batch_export.value.path().read_text())
+    assert batch == json.loads((ROOT/'evidence/import-result.json').read_text())
+    fits()
     activate('#auditTab')
     expect(el('#report .output')).to_have_count(2)
     expect(el('#report .danger')).to_have_text('0.125 ZEC')
@@ -141,7 +155,7 @@ def exercise(browser, width, locale):
     assert el('#wallet').get_attribute('href') is None
     assert len(requests) == 2 and not errors, (requests, errors)
     page.close()
-    print(f'OK {width}px {locale} · QR, totals, redaction, JSON, validation and wallet gating')
+    print(f'OK {width}px {locale} · 32-order import, QR, totals, redaction, JSON, validation and wallet gating')
 
 
 def checkout(browser):

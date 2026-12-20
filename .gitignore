@@ -11,3 +11,4 @@ ZecLens-report.json
 __pycache__/
 ZecLens-trace.json
 scans.tsv
+!evidence/scans.tsv

@@ -1,0 +1,442 @@
+{
+  "format": "zeclens-trace-v1",
+  "blocked": 2,
+  "rows": [
+    {
+      "row": 1,
+      "status": "changed",
+      "firstDifference": "qr",
+      "linkChanges": [],
+      "qrChanges": [
+        {
+          "index": 0,
+          "field": "memo"
+        }
+      ],
+      "finalChanges": [
+        {
+          "index": 0,
+          "field": "memo"
+        }
+      ],
+      "sameAsRow": 32,
+      "ambiguous": false,
+      "flags": [
+        "PUBLIC_MEMO"
+      ]
+    },
+    {
+      "row": 2,
+      "status": "pass",
+      "firstDifference": null,
+      "linkChanges": [],
+      "qrChanges": [],
+      "finalChanges": [],
+      "sameAsRow": null,
+      "ambiguous": false,
+      "flags": [
+        "PUBLIC_MEMO"
+      ]
+    },
+    {
+      "row": 3,
+      "status": "pass",
+      "firstDifference": null,
+      "linkChanges": [],
+      "qrChanges": [],
+      "finalChanges": [],
+      "sameAsRow": null,
+      "ambiguous": false,
+      "flags": [
+        "PUBLIC_MEMO"
+      ]
+    },
+    {
+      "row": 4,
+      "status": "pass",
+      "firstDifference": null,
+      "linkChanges": [],
+      "qrChanges": [],
+      "finalChanges": [],
+      "sameAsRow": null,
+      "ambiguous": false,
+      "flags": [
+        "PUBLIC_MEMO"
+      ]
+    },
+    {
+      "row": 5,
+      "status": "pass",
+      "firstDifference": null,
+      "linkChanges": [],
+      "qrChanges": [],
+      "finalChanges": [],
+      "sameAsRow": null,
+      "ambiguous": false,
+      "flags": [
+        "PUBLIC_MEMO"
+      ]
+    },
+    {
+      "row": 6,
+      "status": "pass",
+      "firstDifference": null,
+      "linkChanges": [],
+      "qrChanges": [],
+      "finalChanges": [],
+      "sameAsRow": null,
+      "ambiguous": false,
+      "flags": [
+        "PUBLIC_MEMO"
+      ]
+    },
+    {
+      "row": 7,
+      "status": "pass",
+      "firstDifference": null,
+      "linkChanges": [],
+      "qrChanges": [],
+      "finalChanges": [],
+      "sameAsRow": null,
+      "ambiguous": false,
+      "flags": [
+        "PUBLIC_MEMO"
+      ]
+    },
+    {
+      "row": 8,
+      "status": "pass",
+      "firstDifference": null,
+      "linkChanges": [],
+      "qrChanges": [],
+      "finalChanges": [],
+      "sameAsRow": null,
+      "ambiguous": false,
+      "flags": [
+        "PUBLIC_MEMO"
+      ]
+    },
+    {
+      "row": 9,
+      "status": "pass",
+      "firstDifference": null,
+      "linkChanges": [],
+      "qrChanges": [],
+      "finalChanges": [],
+      "sameAsRow": null,
+      "ambiguous": false,
+      "flags": [
+        "PUBLIC_MEMO"
+      ]
+    },
+    {
+      "row": 10,
+      "status": "pass",
+      "firstDifference": null,
+      "linkChanges": [],
+      "qrChanges": [],
+      "finalChanges": [],
+      "sameAsRow": null,
+      "ambiguous": false,
+      "flags": [
+        "PUBLIC_MEMO"
+      ]
+    },
+    {
+      "row": 11,
+      "status": "pass",
+      "firstDifference": null,
+      "linkChanges": [],
+      "qrChanges": [],
+      "finalChanges": [],
+      "sameAsRow": null,
+      "ambiguous": false,
+      "flags": [
+        "PUBLIC_MEMO"
+      ]
+    },
+    {
+      "row": 12,
+      "status": "pass",
+      "firstDifference": null,
+      "linkChanges": [],
+      "qrChanges": [],
+      "finalChanges": [],
+      "sameAsRow": null,
+      "ambiguous": false,
+      "flags": [
+        "PUBLIC_MEMO"
+      ]
+    },
+    {
+      "row": 13,
+      "status": "pass",
+      "firstDifference": null,
+      "linkChanges": [],
+      "qrChanges": [],
+      "finalChanges": [],
+      "sameAsRow": null,
+      "ambiguous": false,
+      "flags": [
+        "PUBLIC_MEMO"
+      ]
+    },
+    {
+      "row": 14,
+      "status": "pass",
+      "firstDifference": null,
+      "linkChanges": [],
+      "qrChanges": [],
+      "finalChanges": [],
+      "sameAsRow": null,
+      "ambiguous": false,
+      "flags": [
+        "PUBLIC_MEMO"
+      ]
+    },
+    {
+      "row": 15,
+      "status": "pass",
+      "firstDifference": null,
+      "linkChanges": [],
+      "qrChanges": [],
+      "finalChanges": [],
+      "sameAsRow": null,
+      "ambiguous": false,
+      "flags": [
+        "PUBLIC_MEMO"
+      ]
+    },
+    {
+      "row": 16,
+      "status": "pass",
+      "firstDifference": null,
+      "linkChanges": [],
+      "qrChanges": [],
+      "finalChanges": [],
+      "sameAsRow": null,
+      "ambiguous": false,
+      "flags": [
+        "PUBLIC_MEMO"
+      ]
+    },
+    {
+      "row": 17,
+      "status": "pass",
+      "firstDifference": null,
+      "linkChanges": [],
+      "qrChanges": [],
+      "finalChanges": [],
+      "sameAsRow": null,
+      "ambiguous": false,
+      "flags": [
+        "PUBLIC_MEMO"
+      ]
+    },
+    {
+      "row": 18,
+      "status": "pass",
+      "firstDifference": null,
+      "linkChanges": [],
+      "qrChanges": [],
+      "finalChanges": [],
+      "sameAsRow": null,
+      "ambiguous": false,
+      "flags": [
+        "PUBLIC_MEMO"
+      ]
+    },
+    {
+      "row": 19,
+      "status": "pass",
+      "firstDifference": null,
+      "linkChanges": [],
+      "qrChanges": [],
+      "finalChanges": [],
+      "sameAsRow": null,
+      "ambiguous": false,
+      "flags": [
+        "PUBLIC_MEMO"
+      ]
+    },
+    {
+      "row": 20,
+      "status": "pass",
+      "firstDifference": null,
+      "linkChanges": [],
+      "qrChanges": [],
+      "finalChanges": [],
+      "sameAsRow": null,
+      "ambiguous": false,
+      "flags": [
+        "PUBLIC_MEMO"
+      ]
+    },
+    {
+      "row": 21,
+      "status": "pass",
+      "firstDifference": null,
+      "linkChanges": [],
+      "qrChanges": [],
+      "finalChanges": [],
+      "sameAsRow": null,
+      "ambiguous": false,
+      "flags": [
+        "PUBLIC_MEMO"
+      ]
+    },
+    {
+      "row": 22,
+      "status": "pass",
+      "firstDifference": null,
+      "linkChanges": [],
+      "qrChanges": [],
+      "finalChanges": [],
+      "sameAsRow": null,
+      "ambiguous": false,
+      "flags": [
+        "PUBLIC_MEMO"
+      ]
+    },
+    {
+      "row": 23,
+      "status": "pass",
+      "firstDifference": null,
+      "linkChanges": [],
+      "qrChanges": [],
+      "finalChanges": [],
+      "sameAsRow": null,
+      "ambiguous": false,
+      "flags": [
+        "PUBLIC_MEMO"
+      ]
+    },
+    {
+      "row": 24,
+      "status": "pass",
+      "firstDifference": null,
+      "linkChanges": [],
+      "qrChanges": [],
+      "finalChanges": [],
+      "sameAsRow": null,
+      "ambiguous": false,
+      "flags": [
+        "PUBLIC_MEMO"
+      ]
+    },
+    {
+      "row": 25,
+      "status": "pass",
+      "firstDifference": null,
+      "linkChanges": [],
+      "qrChanges": [],
+      "finalChanges": [],
+      "sameAsRow": null,
+      "ambiguous": false,
+      "flags": [
+        "PUBLIC_MEMO"
+      ]
+    },
+    {
+      "row": 26,
+      "status": "pass",
+      "firstDifference": null,
+      "linkChanges": [],
+      "qrChanges": [],
+      "finalChanges": [],
+      "sameAsRow": null,
+      "ambiguous": false,
+      "flags": [
+        "PUBLIC_MEMO"
+      ]
+    },
+    {
+      "row": 27,
+      "status": "pass",
+      "firstDifference": null,
+      "linkChanges": [],
+      "qrChanges": [],
+      "finalChanges": [],
+      "sameAsRow": null,
+      "ambiguous": false,
+      "flags": [
+        "PUBLIC_MEMO"
+      ]
+    },
+    {
+      "row": 28,
+      "status": "pass",
+      "firstDifference": null,
+      "linkChanges": [],
+      "qrChanges": [],
+      "finalChanges": [],
+      "sameAsRow": null,
+      "ambiguous": false,
+      "flags": [
+        "PUBLIC_MEMO"
+      ]
+    },
+    {
+      "row": 29,
+      "status": "pass",
+      "firstDifference": null,
+      "linkChanges": [],
+      "qrChanges": [],
+      "finalChanges": [],
+      "sameAsRow": null,
+      "ambiguous": false,
+      "flags": [
+        "PUBLIC_MEMO"
+      ]
+    },
+    {
+      "row": 30,
+      "status": "pass",
+      "firstDifference": null,
+      "linkChanges": [],
+      "qrChanges": [],
+      "finalChanges": [],
+      "sameAsRow": null,
+      "ambiguous": false,
+      "flags": [
+        "PUBLIC_MEMO"
+      ]
+    },
+    {
+      "row": 31,
+      "status": "pass",
+      "firstDifference": null,
+      "linkChanges": [],
+      "qrChanges": [],
+      "finalChanges": [],
+      "sameAsRow": null,
+      "ambiguous": false,
+      "flags": [
+        "PUBLIC_MEMO"
+      ]
+    },
+    {
+      "row": 32,
+      "status": "changed",
+      "firstDifference": "qr",
+      "linkChanges": [],
+      "qrChanges": [
+        {
+          "index": 0,
+          "field": "memo"
+        }
+      ],
+      "finalChanges": [
+        {
+          "index": 0,
+          "field": "memo"
+        }
+      ],
+      "sameAsRow": 1,
+      "ambiguous": false,
+      "flags": [
+        "PUBLIC_MEMO"
+      ]
+    }
+  ]
+}

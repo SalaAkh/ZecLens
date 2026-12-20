@@ -19,6 +19,8 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: node --test
+      - name: Replay 992 controlled ZIP 321 swaps
+        run: node evidence/verify.cjs
       - name: Check standalone HTML and Worker
         run: |
           node build.js

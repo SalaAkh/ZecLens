@@ -1,0 +1,7 @@
+{
+  "cleanOrdersPassed": 32,
+  "qrSwaps": 496,
+  "linkAndQrSwaps": 496,
+  "correctStageAndBothRows": 992,
+  "ambiguousRowsHeld": 2
+}

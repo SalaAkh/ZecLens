@@ -6,7 +6,9 @@ Three invoices pay the same address **0.025 ZEC** each. Two QR images were swapp
 
 ZecLens checks the invoice, the checkout link and the final QR for each order. It identifies the first discrepancy, shows which other invoice matches the scan, and produces a redacted report for CI.
 
-[Watch the 1:45 demo](docs/ZecLens-demo.mp4) · [Reproduce the experiment](DEMO.md) · [Input format and evidence](docs/TRACE.md)
+[Watch the 57-second pitch](docs/ZecLens-pitch.mp4) · [Full walkthrough](docs/ZecLens-demo.mp4) · [Reproduce the demo](DEMO.md) · [Input format](docs/TRACE.md)
+
+**Try the larger batch.** Import all 34 files from [evidence/import-swap](evidence/import-swap) into Trace. Only the first and last orders should be held. To test every possible pair, run `node evidence/verify.cjs`. ZecLens identified both orders and the first divergent stage in **992 of 992 controlled replays**. These use decoded requests from 32 synthetic QR images. [Review inputs, method and limits](evidence/README.md).
 
 **Try it in under a minute.** Download the repository and open `index.html`, or run `node service/start.js` with no merchant settings and visit http://127.0.0.1:8787. No wallet, account or payment is needed.
 
@@ -23,7 +25,7 @@ ZecLens checks the invoice, the checkout link and the final QR for each order. I
 
 **Development disclosure** — Salamat chose the event, supplied the project and requirements, and directed the review of other submissions. The starting ZecLens v2 archive already contained the inspector, composer, CLI, tests and optional service. During Build Weekend we added batch tracing, independent QR fixtures, release checks, privacy defaults and the walkthrough. The supplied archive describes the initial implementation as weekend work. Pre-existing libraries, public vectors and specifications are credited below.
 
-OpenAI Codex generated substantial portions of the code, tests and documentation, ran the checks and edited the demo from headless browser captures and CLI output. The voice is synthesized with Piper (en_US-ljspeech-medium). The original project code has no general redistribution license declared. Third-party components retain their own licenses.
+OpenAI Codex generated substantial portions of the code, tests and documentation, ran the checks and edited the demo from headless browser captures and CLI output. The short pitch uses synthetic Kokoro narration, original synthesized music, motion graphics and actual application captures. The longer walkthrough uses Piper narration (en_US-ljspeech-medium). The original project code has no general redistribution license declared. Third-party components retain their own licenses.
 
 ## 2. Project description
 
