@@ -12,3 +12,8 @@ __pycache__/
 ZecLens-trace.json
 scans.tsv
 !evidence/scans.tsv
+
+# Keep presentation media outside the source tree.
+*.mp4
+*.mov
+*.webm

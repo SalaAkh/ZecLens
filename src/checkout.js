@@ -18,7 +18,10 @@ async function openBrief(check,language,t,add) {
   $('aiDialog').showModal();
   let config=null;
   try {
-    if (/^https?:$/.test(location.protocol)) {
+    // The merchant server serves only /. A static project page shares its
+    // origin with other sites and must never discover their checkout API.
+    if (location.pathname==='/' && !location.hostname.endsWith('.github.io') &&
+        /^https?:$/.test(location.protocol)) {
       const res=await fetch('/api/config',{cache:'no-store',signal:AbortSignal.timeout(4000)});
       if (res.ok) config=(await res.json()).checkout;
     }

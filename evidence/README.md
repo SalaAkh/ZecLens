@@ -2,11 +2,11 @@
 
 **Can a checker locate a misplaced memo when every invoice has the same amount and recipient?**
 
-This experiment reproduces the 32-order import and 992 controlled swaps shown in the short demo. The ZecLens checkout implementation is unchanged from commit `3650bf9e6f780e5319f8c6a45e78f9d4c8714f30`. No funds, live wallets, Telegram bot or provider accounts were involved.
+The browser test imports 32 QR images. A separate check replays 992 controlled swaps using the decoded requests. Both tests use synthetic data without any payment or account access.
 
 ## Try the browser case
 
-Open the bundled ZecLens v3 app. In **Trace → Import batch**, select all 34 files in [import-swap](import-swap). The expected result is 30 passes and two held orders. Select p4101 to see that its QR matches p4132. The reverse is true of the last order. The shared report refers to rows 1 and 32. See [the captured screen](import-check.png) and [downloaded report](import-result.json).
+Open the bundled ZecLens v3 app. In **Trace → Import batch**, select all 34 files in [import-swap](import-swap). The expected result is 30 passes and two held orders. Select p4101 to see that its QR matches p4132. The reverse is true of the last order. The shared report refers to rows 1 and 32. Compare your redacted JSON with the [recorded report](import-result.json).
 
 The 32 PNGs in [png](png) are the clean control. The import folder contains copies with exactly two file assignments exchanged. Synthetic invoice IDs are 4101–4132. All use a public Testnet example address and 648,000 zatoshis. Never send funds to a fixture.
 

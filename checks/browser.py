@@ -158,6 +158,31 @@ def exercise(browser, width, locale):
     print(f'OK {width}px {locale} · 32-order import, QR, totals, redaction, JSON, validation and wallet gating')
 
 
+def static_site(browser):
+    # Serve the built HTML at the Pages project path without leaving the test.
+    page = browser.new_page(locale='en-US', permissions=[], service_workers='block')
+    page.add_init_script("Object.defineProperty(navigator, 'mediaDevices', {value:undefined})")
+    requests = []
+    url = 'https://example.github.io/ZecLens/'
+
+    def serve(route):
+        requests.append(route.request.url)
+        if route.request.url == url:
+            return route.fulfill(path=ROOT/'index.html', content_type='text/html')
+        route.abort()
+
+    page.route('**/*', serve)
+    page.goto(url)
+    expect(page.locator('.pathRow.changed')).to_have_count(2)
+    for button in ('#auditTab', '#leak', '#brief'):
+        page.locator(button).evaluate('e => e.click()')
+    expect(page.locator('#payment .notice')).to_be_visible()
+    expect(page.locator('#payment a, #payment canvas')).to_have_count(0)
+    assert requests == [url], requests
+    page.close()
+    print('OK static Pages path, local brief and zero API requests')
+
+
 def checkout(browser):
     # Fulfil same-origin API requests in memory. Never navigate to a wallet.
     page = browser.new_page(viewport={'width': 390, 'height': 844}, locale='ru-RU',
@@ -213,5 +238,6 @@ with sync_playwright() as pw:
                                  args=['--disable-background-networking', '--disable-audio-output'])
     for size, language in [(1280, 'en-US'), (390, 'ru-RU'), (320, 'en-US')]:
         exercise(browser, size, language)
+    static_site(browser)
     checkout(browser)
     browser.close()
